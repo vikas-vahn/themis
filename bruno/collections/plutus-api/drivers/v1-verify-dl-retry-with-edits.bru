@@ -1,0 +1,53 @@
+meta {
+  name: Drivers v1 verify-dl retry with edits (ownerless driver, VAHN_ADMIN)
+  type: http
+  seq: 140
+}
+
+post {
+  url: {{baseUrl}}/api/drivers/v1/verify-dl?force=true
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  [
+    {
+      "driverId": 953,
+      "dateOfBirth": "1999-07-24"
+    }
+  ]
+}
+
+assert {
+  res.status: eq 200
+  res.body.data[0].driverId: eq 953
+  res.body.data[0].success: eq true
+  res.body.data[0].verified: eq true
+  res.body.data[0].onboardingStatus: eq DL_VERIFIED
+  res.body.data[0].dlVerificationNotes: isNull
+}
+
+docs {
+  POST /api/drivers/v1/verify-dl (`DriverResource.retryDLVerificationWithEdits`). Body is a JSON array of
+  DlReviewRequestDTO {driverId, licenseNumber?, dateOfBirth?, name?, doe?}; query `force` (default false).
+  VAHN_ADMIN, TORG_ADMIN, TRUCK_MANAGER, FUND_MANAGER (non-admins only for drivers of their own torg).
+  The API wraps every reply in {data, message, statusCode, success}, so the list is `res.body.data` and an
+  error such as an empty list is HTTP 200 with `statusCode` 400.
+  Returns one result per item: driverId, success, verified, skipped, onboardingStatus, dlVerificationNotes,
+  licenseNumber, error.
+
+  Regression for the owner-NPE fix (branch fix/driver-dl-retry-owner-npe): driver 953 is the staging
+  "BUG76 Test Driver", self-onboarded with owner_id NULL. A Surepass success used to NPE on
+  `driver.getOwner().getId()` while storing the profile photo; now the driver is marked verified after fill-in,
+  stale dl_verification_notes is cleared and onboardingStatus moves to DL_VERIFIED.
+
+  Staging Surepass verifies a DL only with DOB 1999-07-24, so the edit sets that DOB. `force=true` makes the
+  request repeatable once the driver is verified. Each run is one paid Surepass call.
+
+  Result on failure of verification (e.g. wrong DOB): success=true, verified=false, notes "DOB mismatch: ...".
+}

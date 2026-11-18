@@ -1,0 +1,36 @@
+meta {
+  name: Drivers verify-dl legacy retry by ids (ownerless driver, VAHN_ADMIN)
+  type: http
+  seq: 145
+}
+
+post {
+  url: {{baseUrl}}/api/drivers/verify-dl?force=true
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  [957]
+}
+
+assert {
+  res.status: eq 200
+  res.body.data[0].driverId: eq 957
+  res.body.data[0].success: eq true
+  res.body.data[0].verified: eq true
+}
+
+docs {
+  POST /api/drivers/verify-dl (`DriverResource.retryDLVerification`), the older retry: body is a JSON array of
+  driver ids, query `force` (default false). Same roles as v1. The result has driverId, success, verified,
+  licenseNumber, skipped or error, but not onboardingStatus or dlVerificationNotes (use v1 for those).
+
+  Regression for the owner-NPE fix (branch fix/driver-dl-retry-owner-npe): 957 is an ownerless staging test
+  driver. Run "Drivers bulk set DOB (setup for legacy verify-dl)" first so Surepass accepts its DOB. The user's
+  onboardingStatus moves to DL_VERIFIED (check with GET /api/drivers/957). One paid Surepass call per run.
+}

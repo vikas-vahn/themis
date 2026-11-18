@@ -1,0 +1,29 @@
+meta {
+  name: Drivers v1 verify-dl empty list returns 400 (VAHN_ADMIN)
+  type: http
+  seq: 143
+}
+
+post {
+  url: {{baseUrl}}/api/drivers/v1/verify-dl
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  []
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 400
+  res.body.data.message: eq items must not be empty
+}
+
+docs {
+  An empty array is rejected. A list longer than MAX_VERIFY_DL_BATCH_SIZE is also 400.
+}

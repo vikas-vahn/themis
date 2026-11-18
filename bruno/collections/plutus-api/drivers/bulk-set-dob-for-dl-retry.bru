@@ -1,0 +1,38 @@
+meta {
+  name: Drivers bulk set DOB (setup for legacy verify-dl)
+  type: http
+  seq: 144
+}
+
+post {
+  url: {{baseUrl}}/api/drivers/bulk
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  {
+    "drivers": [
+      {
+        "id": 957,
+        "dateOfBirth": "1999-07-24"
+      }
+    ]
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.data.results[0].status: eq SUCCESS
+}
+
+docs {
+  POST /api/drivers/bulk (`DriverResource.bulkUpdateDrivers`), per-row best effort; null fields are left
+  unchanged. Setup only: gives staging test driver 957 ("BUG76 Test Driver Two", owner_id NULL) the DOB that
+  staging Surepass accepts (1999-07-24), so "Drivers verify-dl legacy retry" can verify it. Changing only the
+  DOB does not trigger verification and makes no Surepass call.
+}

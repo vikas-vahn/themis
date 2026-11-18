@@ -1,0 +1,29 @@
+meta {
+  name: Drivers verify-dl legacy empty list returns 400 (VAHN_ADMIN)
+  type: http
+  seq: 146
+}
+
+post {
+  url: {{baseUrl}}/api/drivers/verify-dl
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  []
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 400
+  res.body.data.message: eq driverIds must not be empty
+}
+
+docs {
+  An empty id list is rejected.
+}
