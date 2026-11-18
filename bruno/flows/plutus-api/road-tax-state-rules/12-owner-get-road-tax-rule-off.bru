@@ -1,0 +1,32 @@
+meta {
+  name: 12. Road tax of a truck in the disabled state
+  type: http
+  seq: 12
+}
+
+get {
+  url: {{baseUrl}}/api/trucks/{{plutusRoadTaxTruckId}}/road-tax
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusApiRoadTaxRuleOwnerToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.data.stateRule: isNull
+}
+
+tests {
+  test("paidForOptions is the default list, OTHER last", function () {
+    expect(res.body.data.paidForOptions).to.eql(["QUARTERLY", "HALF_YEARLY", "YEARLY", "OTHER"]);
+  });
+}
+
+docs {
+  With the state's rule off the app treats the state as unknown: `stateRule` is null and `paidForOptions` is the default list (OTHER last).
+  Truck `plutusRoadTaxTruckId` (staging 1253, torg 315) has an AP plate, matching `plutusApiRoadTaxRuleStateCode`.
+}

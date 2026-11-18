@@ -1,0 +1,30 @@
+meta {
+  name: 15. Admin confirms every rule is enabled
+  type: http
+  seq: 15
+}
+
+get {
+  url: {{baseUrl}}/api/trucks/road-tax/state-rules?includeDisabled=true
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{vahnAdminToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+}
+
+tests {
+  test("no rule left disabled", function () {
+    expect(res.body.data.filter(r => !r.enabled).map(r => r.stateCode)).to.eql([]);
+  });
+}
+
+docs {
+  Final safety check: no rule is left disabled.
+}

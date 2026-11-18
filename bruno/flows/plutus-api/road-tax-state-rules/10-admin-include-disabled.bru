@@ -1,0 +1,32 @@
+meta {
+  name: 10. Admin includeDisabled lists the disabled rule
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{baseUrl}}/api/trucks/road-tax/state-rules?includeDisabled=true
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{vahnAdminToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+}
+
+tests {
+  test("all rules are back, exactly the test state is disabled", function () {
+    expect(res.body.data.length).to.equal(bru.getVar("plutusApiRoadTaxRuleEnabledCount"));
+    const off = res.body.data.filter(r => !r.enabled).map(r => r.stateCode);
+    expect(off).to.eql([bru.getEnvVar("plutusApiRoadTaxRuleStateCode")]);
+  });
+}
+
+docs {
+  For VAHN_ADMIN `includeDisabled=true` returns every rule, with the disabled one flagged `enabled: false`.
+}

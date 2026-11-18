@@ -1,0 +1,34 @@
+meta {
+  name: 4. Owner cannot change a rule
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{baseUrl}}/api/trucks/road-tax/state-rules/{{plutusApiRoadTaxRuleStateCode}}
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{plutusApiRoadTaxRuleOwnerToken}}
+}
+
+body:json {
+  {
+    "enabled": false
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 403
+}
+
+docs {
+  PATCH is VAHN_ADMIN only. The refusal comes back as HTTP 200 with the code in the body.
+}

@@ -1,0 +1,46 @@
+meta {
+  name: 7. Admin disables the test state (lowercase code)
+  type: http
+  seq: 7
+}
+
+patch {
+  url: {{baseUrl}}/api/trucks/road-tax/state-rules/{{plutusApiRoadTaxRuleStateCode}}
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{vahnAdminToken}}
+}
+
+body:json {
+  {
+    "enabled": false
+  }
+}
+
+script:pre-request {
+  req.setUrl(bru.getEnvVar("baseUrl") + "/api/trucks/road-tax/state-rules/" + bru.getEnvVar("plutusApiRoadTaxRuleStateCode").toLowerCase());
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.data.enabled: eq false
+}
+
+tests {
+  test("response is the rule with its upper-case code", function () {
+    expect(res.body.data.stateCode).to.equal(bru.getEnvVar("plutusApiRoadTaxRuleStateCode"));
+  });
+}
+
+docs {
+  Disables the rule. The path code is case-insensitive, so this sends it in lower case; the response `stateCode` is the stored upper-case one.
+  **Step 14 re-enables it.** If the run stops early, re-enable with `PATCH /api/trucks/road-tax/state-rules/<code> {"enabled": true}`.
+}

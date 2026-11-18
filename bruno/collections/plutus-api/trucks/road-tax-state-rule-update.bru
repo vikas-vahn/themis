@@ -1,0 +1,42 @@
+meta {
+  name: Trucks road tax state rule enable or disable
+  type: http
+  seq: 307
+}
+
+patch {
+  url: {{baseUrl}}/api/trucks/road-tax/state-rules/{{plutusApiRoadTaxRuleStateCode}}
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  {
+    "enabled": true
+  }
+}
+
+vars:pre-request {
+  plutusApiRoadTaxRuleStateCode: AP
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.data.stateCode: eq AP
+  res.body.data.enabled: eq true
+}
+
+docs {
+  ENG-1398. `TruckResource.setRoadTaxStateRuleEnabled`, VAHN_ADMIN only (a static admin token in `adminStaticToken` works). Body `{"enabled": bool}` is required (400 without it).
+  The state code in the path is case-insensitive; an unknown code is 404. Returns the rule. Set `enabled` to false to switch the state off (the app then treats it as unknown:
+  default Paid for chips, `stateRule` null on the truck's road tax); this request sends true so it is safe to run. The journey that toggles a rule is in flows/plutus-api/road-tax-state-rules.
+}

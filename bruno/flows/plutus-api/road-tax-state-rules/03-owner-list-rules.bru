@@ -1,0 +1,45 @@
+meta {
+  name: 3. Owner lists state rules
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/trucks/road-tax/state-rules
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusApiRoadTaxRuleOwnerToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.data: isArray
+}
+
+tests {
+  test("rules are sorted by stateCode and OTHER is always the last paid-for option", function () {
+    const codes = res.body.data.map(r => r.stateCode);
+    expect(codes).to.eql([...codes].sort());
+    res.body.data.forEach(r => {
+      expect(r.paidForOptions[r.paidForOptions.length - 1]).to.equal("OTHER");
+      expect(r.plateAliases).to.be.an("array");
+      expect(r.cycle).to.be.a("string");
+      expect(r).to.have.property("periodStart");
+    });
+  });
+  test("every listed rule is enabled and the rule for the test state is present", function () {
+    res.body.data.forEach(r => expect(r.enabled).to.equal(true));
+    const rule = res.body.data.find(r => r.stateCode === bru.getEnvVar("plutusApiRoadTaxRuleStateCode"));
+    expect(rule, "test state rule").to.not.equal(undefined);
+    bru.setVar("plutusApiRoadTaxRuleEnabledCount", res.body.data.length);
+  });
+}
+
+docs {
+  `TruckResource.getRoadTaxStateRules`: enabled rules only, sorted by `stateCode`; each has stateCode, stateName, plateAliases, cycle, periodStart, paidForOptions (OTHER last), enabled.
+  On a fresh staging DB (V124) this is 36 states/UTs.
+}

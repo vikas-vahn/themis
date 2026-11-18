@@ -1,0 +1,26 @@
+meta {
+  name: road-tax-state-rules
+}
+
+docs {
+  # Road tax state rules (ENG-1398)
+
+  Per-state road tax rules served to the tax entry form: `GET /api/trucks/road-tax/state-rules`, the VAHN_ADMIN switch
+  `PATCH /api/trucks/road-tax/state-rules/{stateCode}`, and the `stateRule` / `paidForOptions` fields on
+  `GET /api/trucks/{truckId}/road-tax`. Backend: plutus-java `TruckResource` / `RoadTaxService`.
+
+  The flow switches one state's rule (`plutusApiRoadTaxRuleStateCode`, AP) off and on again, so it briefly changes what every staging user sees for that
+  state. Staging truck `plutusRoadTaxTruckId` (1253, torg 315) has an AP plate.
+
+      npx @usebruno/cli run bruno/flows/plutus-api/road-tax-state-rules --env staging --env-var vahnAdminToken=<VAHN_ADMIN token>
+
+  Steps:
+  - 1-2: the owner logs in (OTP `776677`); the token is a runtime var, nothing is written to the env file.
+  - 3-4: owner lists the rules (enabled only, sorted, OTHER last); owner PATCH is refused (403 in the body).
+  - 5-6: admin PATCH with an unknown state (404) and without `enabled` (400).
+  - 7-11: admin disables AP (lower-case path code); the default list and the owner's `includeDisabled=true` hide it; the admin's `includeDisabled=true` shows it with `enabled: false`.
+  - 12: road tax of an AP truck: `stateRule` null, default `paidForOptions` (QUARTERLY, HALF_YEARLY, YEARLY, OTHER).
+  - 13-15: admin re-enables AP; `stateRule` is back; every rule is enabled.
+
+  The API answers errors with HTTP 200 and the real code in `body.statusCode`. Step 13 must always run; if the run is interrupted after step 7, re-enable the rule by hand.
+}

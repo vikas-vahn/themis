@@ -1,0 +1,36 @@
+meta {
+  name: 14. Road tax of the truck with the rule back
+  type: http
+  seq: 14
+}
+
+get {
+  url: {{baseUrl}}/api/trucks/{{plutusRoadTaxTruckId}}/road-tax
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusApiRoadTaxRuleOwnerToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.data.paidForOptions: isArray
+}
+
+tests {
+  test("stateRule is back and matches the top-level options", function () {
+    const rule = res.body.data.stateRule;
+    expect(rule).to.not.equal(null);
+    expect(rule.stateCode).to.equal(bru.getEnvVar("plutusApiRoadTaxRuleStateCode"));
+    expect(rule.enabled).to.equal(true);
+    expect(rule.paidForOptions).to.eql(res.body.data.paidForOptions);
+    expect(rule.paidForOptions[rule.paidForOptions.length - 1]).to.equal("OTHER");
+  });
+}
+
+docs {
+  `stateRule` is the enabled rule matched from the registration number's first two letters (or a plate alias such as TS for TG); its `paidForOptions` equal the top-level ones.
+}

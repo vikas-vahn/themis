@@ -1,0 +1,30 @@
+meta {
+  name: 11. Admin default list hides the disabled rule
+  type: http
+  seq: 11
+}
+
+get {
+  url: {{baseUrl}}/api/trucks/road-tax/state-rules
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{vahnAdminToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+}
+
+tests {
+  test("disabled rule hidden", function () {
+    expect(res.body.data.find(r => r.stateCode === bru.getEnvVar("plutusApiRoadTaxRuleStateCode"))).to.equal(undefined);
+  });
+}
+
+docs {
+  Without `includeDisabled`, even VAHN_ADMIN gets enabled rules only.
+}

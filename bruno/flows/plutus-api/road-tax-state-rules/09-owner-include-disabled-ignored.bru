@@ -1,0 +1,30 @@
+meta {
+  name: 9. Owner includeDisabled is ignored
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{baseUrl}}/api/trucks/road-tax/state-rules?includeDisabled=true
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusApiRoadTaxRuleOwnerToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+}
+
+tests {
+  test("disabled rule still hidden", function () {
+    expect(res.body.data.find(r => r.stateCode === bru.getEnvVar("plutusApiRoadTaxRuleStateCode"))).to.equal(undefined);
+  });
+}
+
+docs {
+  `includeDisabled=true` only takes effect for VAHN_ADMIN; for anyone else the disabled rule stays hidden.
+}

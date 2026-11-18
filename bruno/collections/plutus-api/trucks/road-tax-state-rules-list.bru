@@ -1,0 +1,42 @@
+meta {
+  name: Trucks road tax state rules list
+  type: http
+  seq: 306
+}
+
+get {
+  url: {{baseUrl}}/api/trucks/road-tax/state-rules?includeDisabled=false
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.data: isArray
+}
+
+tests {
+  test("rules are sorted by stateCode, OTHER is always the last paid-for option", function () {
+    const codes = res.body.data.map(r => r.stateCode);
+    expect(codes).to.eql([...codes].sort());
+    res.body.data.forEach(r => {
+      expect(r.stateName).to.be.a("string");
+      expect(r.plateAliases).to.be.an("array");
+      expect(r.cycle).to.be.a("string");
+      expect(r.enabled).to.equal(true);
+      expect(r.paidForOptions[r.paidForOptions.length - 1]).to.equal("OTHER");
+    });
+  });
+}
+
+docs {
+  ENG-1398. `TruckResource.getRoadTaxStateRules`. Roles VAHN_ADMIN, TORG_ADMIN, TRUCK_MANAGER, FUND_MANAGER, OPERATOR, ACCOUNTANT.
+  Enabled rules sorted by `stateCode`: stateCode, stateName, plateAliases, cycle, periodStart, paidForOptions (OTHER last; default QUARTERLY, HALF_YEARLY, YEARLY, OTHER when the state names none), enabled.
+  `includeDisabled=true` only takes effect for a VAHN_ADMIN token, and then the `enabled` assert above will not hold for disabled rules.
+  The journey is in flows/plutus-api/road-tax-state-rules.
+}

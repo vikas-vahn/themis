@@ -1,0 +1,31 @@
+meta {
+  name: 6. Admin patches without enabled
+  type: http
+  seq: 6
+}
+
+patch {
+  url: {{baseUrl}}/api/trucks/road-tax/state-rules/{{plutusApiRoadTaxRuleStateCode}}
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{vahnAdminToken}}
+}
+
+body:json {
+  {}
+}
+
+assert {
+  res.body.statusCode: eq 400
+}
+
+docs {
+  `enabled` is @NotNull: an empty body is a validation error (400) and changes nothing.
+}

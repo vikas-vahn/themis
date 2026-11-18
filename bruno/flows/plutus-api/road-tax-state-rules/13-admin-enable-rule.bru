@@ -1,0 +1,35 @@
+meta {
+  name: 13. Admin re-enables the state
+  type: http
+  seq: 13
+}
+
+patch {
+  url: {{baseUrl}}/api/trucks/road-tax/state-rules/{{plutusApiRoadTaxRuleStateCode}}
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{vahnAdminToken}}
+}
+
+body:json {
+  {
+    "enabled": true
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.data.enabled: eq true
+}
+
+docs {
+  Re-enables the rule. Always run this step: it restores staging for everyone else.
+}

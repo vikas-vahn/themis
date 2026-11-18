@@ -1,0 +1,33 @@
+meta {
+  name: 5. Admin patches an unknown state
+  type: http
+  seq: 5
+}
+
+patch {
+  url: {{baseUrl}}/api/trucks/road-tax/state-rules/ZZ
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{vahnAdminToken}}
+}
+
+body:json {
+  {
+    "enabled": false
+  }
+}
+
+assert {
+  res.body.statusCode: eq 404
+}
+
+docs {
+  Unknown state code: 404 "No road tax rule for state ZZ". Needs `--env-var vahnAdminToken=<VAHN_ADMIN token>`.
+}
