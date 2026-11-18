@@ -1,0 +1,38 @@
+meta {
+  name: Get VPAs By Phone
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/vpas/phone/{{plutusApiVpaPhone}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+assert {
+  res.status: eq 200
+}
+
+tests {
+  test("every UPI carries a read-only source of PHONE_LOOKUP or MANUAL", function () {
+    const list = res.body.data || res.body;
+    expect(list).to.be.an("array");
+    list.forEach(function (v) {
+      expect(v.source, "source of vpa " + v.id).to.be.oneOf(["PHONE_LOOKUP", "MANUAL"]);
+    });
+  });
+}
+
+docs {
+  `VPAResource.getVPAsByPhoneNumber`: UPIs stored for a phone, as VpaDTO items (the body is a
+  CommonResponse; items are under `data`). Each has a read-only `source`: PHONE_LOOKUP when the row
+  was saved by the Surepass phone lookup, MANUAL when it was added, attached or verified by hand.
+
+  Use only a phone that has been processed before ({{plutusApiVpaPhone}} is the themis test
+  driver's phone): a never-seen phone triggers a billed Surepass lookup and saves rows.
+}

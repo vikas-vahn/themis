@@ -1,0 +1,26 @@
+meta {
+  name: Attach VPA To Driver
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/vpas/attach/{{plutusApiVpaAttachId}}?driverId={{plutusApiPaginationDriverId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.source: eq MANUAL
+}
+
+docs {
+  `VPAResource.attachVPA`. Attaches the VPA {{plutusApiVpaAttachId}} (an unowned vendor VPA or one
+  already on the test driver) to driver {{plutusApiPaginationDriverId}}. Writes staging data, so
+  set the id deliberately. The response (a bare VpaDTO, not wrapped) must have `source` MANUAL.
+}

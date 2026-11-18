@@ -13,6 +13,26 @@ auth:bearer {
   token: {{accessToken}}
 }
 
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+}
+
+tests {
+  test("every UPI carries a read-only source of PHONE_LOOKUP or MANUAL", function () {
+    expect(res.body.data).to.be.an("array");
+    res.body.data.forEach(function (v) {
+      expect(v.source, "source of vpa " + v.id).to.be.oneOf(["PHONE_LOOKUP", "MANUAL"]);
+    });
+  });
+
+  test("driver 810's UPIs were all added by hand (MANUAL)", function () {
+    if (String(bru.getEnvVar("driverId")) !== "810") { return; }
+    expect(res.body.data.length).to.be.above(0);
+    res.body.data.forEach(function (v) { expect(v.source).to.equal("MANUAL"); });
+  });
+}
+
 docs {
   All VPAs linked to a driver, newest first (`VPAResource.getVPAsByDriver`,
   `onboarding/controller/VPAResource.java:67`). It is the only VPA-listing endpoint that allows the
@@ -26,7 +46,10 @@ docs {
   To call it as a driver, run auth/send-otp + auth/verify-otp with the driver's phone first so
   {{accessToken}} is a DRIVER token, and set {{driverId}} to that driver's ID.
 
-  Response is a bare JSON array of VpaDTO, with no CommonResponse `data` wrapper:
+  Response is a CommonResponse whose `data` is the array of VpaDTO (verified on staging
+  2026-11-18; the earlier "bare array" note was stale). Each item has a read-only `source`
+  (`PHONE_LOOKUP` for rows saved by the phone lookup, `MANUAL` for everything added, attached or
+  verified by hand), which the tests assert. Abridged:
 
   [
     {
@@ -38,6 +61,7 @@ docs {
       "verified": true,
       "verificationStatus": "...",
       "relationType": "...",
+      "source": "MANUAL",
       "isDefault": true,
       "driverId": 42,
       "driverName": "...",

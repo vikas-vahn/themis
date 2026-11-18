@@ -1,0 +1,36 @@
+meta {
+  name: Create VPA Without Verification
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/vpas/without-verification
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  {
+    "vpa": "themis.source{{$timestamp}}@okaxis",
+    "name": "Themis Source Test",
+    "driverId": {{plutusApiPaginationDriverId}},
+    "source": "PHONE_LOOKUP"
+  }
+}
+
+assert {
+  res.status: eq 201
+  res.body.source: eq MANUAL
+}
+
+docs {
+  `VPAResource.createVPAWithoutVerification`. Adds an unverified UPI to the themis test driver
+  (810, torg 141). Writes a row on staging, so run it deliberately. The response (a bare VpaDTO,
+  not wrapped) must have `source` MANUAL even though the body sends `source: PHONE_LOOKUP`, which
+  the server ignores.
+}

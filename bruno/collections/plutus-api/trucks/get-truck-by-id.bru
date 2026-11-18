@@ -41,6 +41,13 @@ tests {
     expect(driver).to.be.an("object");
     expect(driver.verifiedBankAccountId).to.be.a("number");
   });
+
+  test("driver.vpas[] items carry source", function () {
+    const vpas = res.body.data.driver.vpas || [];
+    vpas.forEach(function (v) {
+      expect(v.source, "source of vpa " + v.id).to.be.oneOf(["PHONE_LOOKUP", "MANUAL"]);
+    });
+  });
 }
 
 docs {
@@ -49,4 +56,6 @@ docs {
   and driver.verifiedBankAccountId (first VERIFIED bank account of the driver).
   Uses {{plutusApiTruckIdWithBank}}: a truck on staging with a multi-stop trip whose driver has a
   verified bank account. Update the variable if that staging data goes stale.
+
+  Each `driver.vpas[]` item also has the read-only `source` (PHONE_LOOKUP | MANUAL).
 }
