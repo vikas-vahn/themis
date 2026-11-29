@@ -1,0 +1,42 @@
+meta {
+  name: BPCL reuse 3/7 - POST /api/fuel-cards/14437/transfer-balance -> 14330 (25000)
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{baseUrl}}/api/fuel-cards/:id/transfer-balance?transferToCardId=14330&amount=25000&torgId=7935
+  body: json
+  auth: bearer
+}
+
+params:query {
+  transferToCardId: 14330
+  amount: 25000
+  torgId: 7935
+}
+
+params:path {
+  id: 14437
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {}
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+docs {
+  Step 3 of 7. Moves 25,000 of BPCL limit from 14437 (9148667890) to 14330.
+  One call is capped at 25,000 (`FuelCardConfiguration.maxTransferAmount`), and 14437 held 31,831.84 on 2026-11-29, so it takes two calls.
+  `transferBalanceBetweenCardsBPCL`: withdraws from 14437 at BPCL, then recharges 14330, with a DEBIT and a CREDIT fuel-card transaction.
+  Both cards must be ACTIVE (steps 1-2).
+  Expect HTTP 200 with an empty body. 400 "Fuel card balance is less than the amount to withdraw" means the live balance is under 25,000: skip to step 4.
+  If it fails after the withdraw (limit gone from 14437 but not on 14330), stop and check the fuel-card transactions for 14437 before retrying.
+}

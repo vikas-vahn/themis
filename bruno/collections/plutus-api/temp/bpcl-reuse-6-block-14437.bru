@@ -1,0 +1,32 @@
+meta {
+  name: BPCL reuse 6/7 - PUT /api/fuel-cards/14437/block
+  type: http
+  seq: 13
+}
+
+put {
+  url: {{baseUrl}}/api/fuel-cards/:id/block
+  body: json
+  auth: bearer
+}
+
+params:path {
+  id: 14437
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {}
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+docs {
+  Step 6 of 7. Run only after steps 3-4 moved the limit. Blocks 14437 (9148667890, the owner's PAN phone) at BPCL and sets it BLOCKED.
+  Expect HTTP 200 with an empty body.
+}

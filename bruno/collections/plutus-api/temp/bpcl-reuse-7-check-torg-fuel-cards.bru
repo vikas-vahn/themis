@@ -1,0 +1,24 @@
+meta {
+  name: BPCL reuse 7/7 - GET /api/trucks/torg/fuel-cards (torg 7935, BPCL)
+  type: http
+  seq: 14
+}
+
+get {
+  url: {{baseUrl}}/api/trucks/torg/fuel-cards?torgId=7935&provider=BPCL
+  body: none
+  auth: bearer
+}
+
+params:query {
+  torgId: 7935
+  provider: BPCL
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+docs {
+  Step 7 of 7, read only. Expect for truck 9901: 14330 ACTIVE on 9110229476 carrying the limit (about 31,831.84), and 14437 BLOCKED with balance 0.
+}

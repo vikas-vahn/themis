@@ -1,0 +1,39 @@
+meta {
+  name: BPCL reuse 1/7 - PUT /api/fuel-cards/14330/status?status=BLOCKED
+  type: http
+  seq: 8
+}
+
+put {
+  url: {{baseUrl}}/api/fuel-cards/:id/status?status=BLOCKED
+  body: json
+  auth: bearer
+}
+
+params:query {
+  status: BLOCKED
+}
+
+params:path {
+  id: 14330
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {}
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+docs {
+  Step 1 of 7: put BPCL card 14330 (FC3451067009, 9110229476, driver 20736, truck 9901 KA07C1446, torg 7935) back on the driver's number.
+  Why: BPCL refused a new card on 9110229476 because 14330 still holds it ("This mobile number already exists in the database", 2026-11-29 16:09 IST).
+  `FuelCardResource.updateFuelCardStatus` is a database-only change; it does not call BPCL.
+  14330 is INACTIVE, and `/unblock` (step 2) only accepts BLOCKED cards, so this step marks it BLOCKED first.
+  Expect HTTP 200 with the card DTO showing status BLOCKED.
+}

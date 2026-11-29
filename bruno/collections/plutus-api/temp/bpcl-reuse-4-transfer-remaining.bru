@@ -1,0 +1,37 @@
+meta {
+  name: BPCL reuse 4/7 - POST /api/fuel-cards/14437/transfer-balance -> 14330 (rest)
+  type: http
+  seq: 11
+}
+
+post {
+  url: {{baseUrl}}/api/fuel-cards/:id/transfer-balance?transferToCardId=14330&torgId=7935
+  body: json
+  auth: bearer
+}
+
+params:query {
+  transferToCardId: 14330
+  torgId: 7935
+}
+
+params:path {
+  id: 14437
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {}
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+docs {
+  Step 4 of 7. `amount` is left out on purpose: the service then moves 14437's live BPCL balance, which is whatever is left after step 3.
+  Expect HTTP 200. A 400 "Fuel card balance is 0" or "Amount to transfer is 0" means nothing was left, which is fine.
+}

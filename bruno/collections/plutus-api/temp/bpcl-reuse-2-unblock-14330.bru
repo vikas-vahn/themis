@@ -1,0 +1,34 @@
+meta {
+  name: BPCL reuse 2/7 - PUT /api/fuel-cards/14330/unblock
+  type: http
+  seq: 9
+}
+
+put {
+  url: {{baseUrl}}/api/fuel-cards/:id/unblock
+  body: json
+  auth: bearer
+}
+
+params:path {
+  id: 14330
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {}
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+docs {
+  Step 2 of 7. `FuelCardService.unblockCard`: calls BPCL changeCardStatus "unblock", and on success sets 14330 to ACTIVE.
+  Expect HTTP 200 with the card DTO. If BPCL says the card is not blocked (it may never have been blocked at BPCL),
+  set it ACTIVE in the DB instead (`PUT /api/fuel-cards/14330/status?status=ACTIVE`) and carry on.
+  Any other error: stop here. Card 14437 still carries the limit, so the driver can keep fuelling.
+}

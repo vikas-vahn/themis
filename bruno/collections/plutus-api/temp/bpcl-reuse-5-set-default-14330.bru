@@ -1,0 +1,32 @@
+meta {
+  name: BPCL reuse 5/7 - PUT /api/fuel-cards/14330/set-default
+  type: http
+  seq: 12
+}
+
+put {
+  url: {{baseUrl}}/api/fuel-cards/:id/set-default
+  body: json
+  auth: bearer
+}
+
+params:path {
+  id: 14330
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {}
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+docs {
+  Step 5 of 7. `FuelCardService.setDefaultFuelCard`: sets 14330 as default and clears the default flag on the truck's other cards (14437 included).
+  Database only. Expect HTTP 200 with an empty body.
+}
