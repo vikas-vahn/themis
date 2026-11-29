@@ -6,7 +6,7 @@ meta {
 
 put {
   url: {{baseUrl}}/api/fuel-cards/:id/set-mobile-number?mobileNumber=9110229476
-  body: none
+  body: json
   auth: bearer
 }
 
@@ -16,6 +16,14 @@ params:query {
 
 params:path {
   id: 14440
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {}
 }
 
 auth:bearer {
