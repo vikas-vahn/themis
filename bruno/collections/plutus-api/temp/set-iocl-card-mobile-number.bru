@@ -1,0 +1,35 @@
+meta {
+  name: PUT /api/fuel-cards/{id}/set-mobile-number (IOCL 14440)
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{baseUrl}}/api/fuel-cards/:id/set-mobile-number?mobileNumber=9110229476
+  body: none
+  auth: bearer
+}
+
+params:query {
+  mobileNumber: 9110229476
+}
+
+params:path {
+  id: 14440
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+docs {
+  `FuelCardResource.setFuelCardMobileNumber` -> `FuelCardService.setMobileNumber` (plutus-java `operations/service/FuelCardService.java:2807`), called as VAHN_ADMIN.
+  Real external write: XtraPower `setFormFactor` ("Mobile", stored PIN, new number), then `setCardPin`.
+  Only after IOCL accepts does it save `mobile_number` on the card, and it forces `mode=VIRTUAL`, `status=ACTIVE`.
+
+  Target on prod (checked 2026-11-29): IOCL card 14440, truck 9901 (KA07C1446), torg 7935 (LJ Trucks),
+  driver 20736. Current mobile 9008641775 (the driver's alternate phone); new mobile 9110229476 (the driver's primary phone).
+
+  If the number is already registered to another IOCL card, the call fails with MobileNumberAlreadyInUseException and nothing changes locally.
+  This does not change `drivers.phone` / `alternate_phone`.
+}
