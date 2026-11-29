@@ -1,0 +1,35 @@
+meta {
+  name: BPCL swap 1/3 - PUT /api/drivers/20736/mobile-number -> 9148667890
+  type: http
+  seq: 5
+}
+
+put {
+  url: {{baseUrl}}/api/drivers/:id/mobile-number?mobileNumber=9148667890
+  body: none
+  auth: bearer
+}
+
+params:query {
+  mobileNumber: 9148667890
+}
+
+params:path {
+  id: 20736
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+docs {
+  Step 1 of 3: move BPCL card 14437 (9148667890) to 9110229476 for driver 20736 (truck 9901 KA07C1446, torg 7935).
+  BPCL cannot change a card's number in place, and the driver phone flow only swaps cards on the driver's OLD number.
+  Card 14437 is on neither of the driver's numbers, so this step makes 9148667890 the "old" number first.
+
+  `DriverService.updateMobileNumber`: sets drivers.phone and users.phone (user 26983) to 9148667890, then
+  re-points cards on the old number 9110229476. The only one is BPCL 14330, which is INACTIVE and gets skipped,
+  so no card changes. IOCL 14440 (9008641775, the alternate) is not touched.
+
+  Expect HTTP 200 with an empty body. Run step 2 straight after.
+}

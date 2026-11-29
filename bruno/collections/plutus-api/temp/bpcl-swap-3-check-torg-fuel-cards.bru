@@ -1,0 +1,26 @@
+meta {
+  name: BPCL swap 3/3 - GET /api/trucks/torg/fuel-cards (torg 7935, BPCL)
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/api/trucks/torg/fuel-cards?torgId=7935&provider=BPCL
+  body: none
+  auth: bearer
+}
+
+params:query {
+  torgId: 7935
+  provider: BPCL
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+docs {
+  Step 3 of 3, read only. Expect a new ACTIVE default BPCL card on 9110229476 for truck 9901 carrying the limit,
+  and 14437 gone from the active list. If 14437 is still there and active, the swap failed: look for
+  "Error during BPCL phone number update for truck 9901" in the plutus logs.
+}

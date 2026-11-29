@@ -1,0 +1,36 @@
+meta {
+  name: BPCL swap 2/3 - PUT /api/drivers/20736/mobile-number -> 9110229476
+  type: http
+  seq: 6
+}
+
+put {
+  url: {{baseUrl}}/api/drivers/:id/mobile-number?mobileNumber=9110229476
+  body: none
+  auth: bearer
+}
+
+params:query {
+  mobileNumber: 9110229476
+}
+
+params:path {
+  id: 20736
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+docs {
+  Step 2 of 3. Sets the driver and login phone back to 9110229476, then runs the BPCL swap on card 14437
+  (it now holds the old number 9148667890): `FuelCardService.handleBPCLPhoneNumberUpdate`.
+  - Creates a new BPCL card on 9110229476.
+  - Moves 14437's limit (31,831.84 on 2026-11-29) to the new card.
+  - Retires 14437 (INACTIVE, not default) and makes the new card the default.
+
+  Real external write at BPCL. HTTP 200 does NOT mean the swap worked: card errors are only logged.
+  BPCL may reject 9110229476 because blocked card 14330 still holds it. In that case 14437 stays ACTIVE
+  with its limit, and only the driver phone changes (back to its starting value).
+  Check with step 3.
+}
