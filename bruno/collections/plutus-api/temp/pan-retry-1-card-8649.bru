@@ -1,0 +1,27 @@
+meta {
+  name: PAN retry 1/3 - PUT /api/pan/{id}/retry-verification (card 8649)
+  type: http
+  seq: 15
+}
+
+put {
+  url: {{baseUrl}}/api/pan/:id/retry-verification
+  body: none
+  auth: bearer
+}
+
+params:path {
+  id: 8649
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+docs {
+  Step 1 of 3. Re-runs Surepass verification for pan_card 8649 (DWWPS7568L, torg 8292, no proof uploaded). Left PENDING on 2026-11-29 after Surepass /api/v1/pan/pan returned 500.
+  `PANCardResource.retryVerification` (plutus-java `onboarding/controller/PANCardResource.java:298`), called as VAHN_ADMIN. One paid Surepass call per run.
+  - Success: 200 with the card, `status: VERIFIED` and the holder name from Surepass. Onboarding advances if this was the last step.
+  - Surepass still failing: an error response and nothing is saved, so the card stays PENDING. Stop and don't run the other steps; Surepass is still down.
+  - 400 "PAN Card is already verified": someone already verified it; nothing to do.
+}
