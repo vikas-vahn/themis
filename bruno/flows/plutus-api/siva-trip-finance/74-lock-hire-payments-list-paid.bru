@@ -1,0 +1,35 @@
+meta {
+  name: List hired market trips by status (PAID): the throwaway trip is settled
+  type: http
+  seq: 74
+}
+
+get {
+  url: {{baseUrl}}/api/v2/trips/hire-payments?status=PAID&startDate=2026-01-01&endDate=2026-12-31&skip=0&take=50
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+  res.body.data.data: isArray
+}
+
+tests {
+  test("the throwaway trip is in the list, settled", function () {
+    const row = res.body.data.data.find(function (r) { return r.tripId === bru.getVar("plutusTripFinanceLockTripId") * 1; });
+    expect(row, "throwaway trip in PAID list").to.not.equal(undefined);
+    expect(row.settled).to.equal(true);
+    expect(row.status).to.equal("PAID");
+  });
+}
+
+docs {
+  Round 1: `settled` on each row of `/api/v2/trips/hire-payments`.
+}

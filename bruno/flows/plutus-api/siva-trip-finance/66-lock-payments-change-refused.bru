@@ -1,0 +1,43 @@
+meta {
+  name: v1 payments: change the stored advance: 409 HIRE_SETTLED
+  type: http
+  seq: 66
+}
+
+put {
+  url: {{baseUrl}}/api/market-trips/{{plutusTripFinanceLockRequestId}}/payments
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "payments": [
+      {
+        "type": "ADVANCE_GIVEN",
+        "amount": 600,
+        "paymentMode": "CASH",
+        "paidOn": {{plutusTripFinanceLockPaidOnMs}}
+      }
+    ]
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 409
+  res.body.success: eq false
+  res.body.data.errorCode: eq HIRE_SETTLED
+}
+
+docs {
+  A stored payment row can't change or go once the hire is settled.
+}

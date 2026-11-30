@@ -1,0 +1,56 @@
+meta {
+  name: Throwaway market trip: the hirer asks for a truck (hire cost 5000, booking 10 t at 1500)
+  type: http
+  seq: 48
+}
+
+post {
+  url: {{baseUrl}}/api/market-trips
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "truckRegistrationNumber": "{{plutusTripFinanceLockTruckRegistration}}",
+    "ownerPhoneNumber": "{{plutusTripFinanceTruckOwnerPhone}}",
+    "pickupLocation": "Hyderabad, Telangana",
+    "dropLocation": "Pune, Maharashtra",
+    "customerId": {{plutusTripFinanceLockCustomerId}},
+    "freightDetails": "{\"remarks\": null, \"revenue\": null, \"hireCost\": 5000, \"startDate\": 1790662498684, \"isRoundTrip\": false, \"freightChargeDetails\": {\"type\": \"PERTONNE\", \"quantity\": 10, \"perUnitCost\": 1500, \"totalAmount\": 15000}}",
+    "plannedStartDate": "{{plutusTripFinanceLockStart}}"
+  }
+}
+
+script:pre-request {
+  // the server clock is IST; a start 20 minutes ahead is never "in the past"
+  bru.setVar("plutusTripFinanceLockStart", new Date(Date.now() + (330 + 20) * 60000).toISOString().slice(0, 19));
+}
+
+script:post-response {
+  bru.setVar("plutusTripFinanceLockRequestId", res.body.data.id);
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+  res.body.data.status: eq PENDING
+  res.body.data.id: isNumber
+}
+
+docs {
+  Starts the settle / lock part of the flow on a market trip the flow makes for itself, because a settled hire is locked for good and
+  the shared market trip `plutusTripFinanceMarketTripId` must stay unlocked. The truck `plutusTripFinanceLockTruckRegistration`
+  belongs to a registered company, so no invite SMS goes out. The request carries hireCost 5000 and the hirer's own booking
+  freight (10 t at 1500 = 15000). Hire payments here are records only: no money moves. The last two steps cancel the trip so the
+  truck is free for the next run. Captures `plutusTripFinanceLockRequestId`.
+}

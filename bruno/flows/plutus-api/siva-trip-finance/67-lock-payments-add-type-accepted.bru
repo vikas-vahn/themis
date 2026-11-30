@@ -1,0 +1,56 @@
+meta {
+  name: v1 payments: add a payment type not stored yet: accepted
+  type: http
+  seq: 67
+}
+
+put {
+  url: {{baseUrl}}/api/market-trips/{{plutusTripFinanceLockRequestId}}/payments
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "payments": [
+      {
+        "type": "ADVANCE_GIVEN",
+        "amount": 500,
+        "paymentMode": "CASH",
+        "paidOn": {{plutusTripFinanceLockPaidOnMs}}
+      },
+      {
+        "type": "DRIVER_PAYMENT",
+        "amount": 100,
+        "paymentMode": "CASH",
+        "paidOn": {{plutusTripFinanceLockPaidOnMs}}
+      }
+    ]
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+}
+
+tests {
+  test("both rows are stored", function () {
+    expect(res.body.data).to.be.an("array");
+    expect(res.body.data.map(function (p) { return p.type; }).sort()).to.deep.equal(["ADVANCE_GIVEN", "DRIVER_PAYMENT"]);
+  });
+}
+
+docs {
+  The stored advance is sent back unchanged and a driver payment of 100 is new, so it is accepted (an extra settlement logged after the
+  hire was paid is recorded even when it takes the balance below zero).
+}

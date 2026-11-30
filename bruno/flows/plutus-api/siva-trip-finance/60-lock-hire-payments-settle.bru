@@ -1,0 +1,58 @@
+meta {
+  name: Hire payments: settle the balance (no amount) - the trip locks for good
+  type: http
+  seq: 60
+}
+
+post {
+  url: {{baseUrl}}/api/v2/trips/{{plutusTripFinanceLockTripId}}/hire-payments
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "paidVia": "CASH",
+    "paidOn": "{{plutusTripFinanceLockPaidOn}}",
+    "note": "themis settle"
+  }
+}
+
+script:post-response {
+  const e = res.body.data && res.body.data.entries;
+  if (e && e.length) { bru.setVar("plutusTripFinanceLockSettlePaymentId", e[e.length - 1].id); }
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+  res.body.data.hirePaid: eq 4500
+  res.body.data.balance: eq 0
+  res.body.data.status: eq PAID
+  res.body.data.settled: eq true
+  res.body.data.entries.length: eq 2
+}
+
+tests {
+  test("the last entry paid the remaining 2500 and settles", function () {
+    const e = res.body.data.entries;
+    const last = e[e.length - 1];
+    expect(last.amount).to.equal(2500);
+    expect(last.settlesBalance).to.equal(true);
+  });
+}
+
+docs {
+  WARNING, irreversible: a live hire payment that settles the balance locks the trip for good (sticky, even if a later cost raises the
+  balance). That is why this runs on the throwaway trip and never on the shared market trip. No amount pays what is left
+  (5000 - 500 advance - 2000 = 2500).
+}

@@ -1,0 +1,40 @@
+meta {
+  name: Log in as the truck owner company's admin (TORG_ADMIN)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/auth/verify-otp
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "phone": "{{plutusTripFinanceTruckOwnerPhone}}",
+    "otp": "{{plutusTripFinanceOtp}}"
+  }
+}
+
+script:post-response {
+  bru.setVar("plutusTripFinanceTruckOwnerToken", res.body.data.accessToken);
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+  res.body.data.accessToken: isString
+}
+
+docs {
+  Logs in the admin of the company that owns the truck of the throwaway market trip (`plutusTripFinanceTruckOwnerPhone`,
+  torg 141, owner of truck `plutusTripFinanceLockTruckRegistration`). Used to approve the market request, start the trip,
+  approve its cancellation, and to check that the truck owner gets 403 / 409 where only the hirer may act.
+  The token is a runtime var `plutusTripFinanceTruckOwnerToken`.
+}

@@ -1,0 +1,36 @@
+meta {
+  name: Revert the settling payment: 409 HIRE_SETTLED
+  type: http
+  seq: 63
+}
+
+post {
+  url: {{baseUrl}}/api/v2/trips/{{plutusTripFinanceLockTripId}}/hire-payments/{{plutusTripFinanceLockSettlePaymentId}}/revert
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "reason": "themis flow: a revert on a settled trip is refused"
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 409
+  res.body.success: eq false
+  res.body.data.errorCode: eq HIRE_SETTLED
+}
+
+docs {
+  BEHAVIOUR CHANGE (round 1): once the hire is settled the payments already recorded stand. The old flow reverted the settle here.
+}

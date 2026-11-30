@@ -1,0 +1,34 @@
+meta {
+  name: Throwaway market trip: the truck owner approves the cancellation
+  type: http
+  seq: 77
+}
+
+put {
+  url: {{baseUrl}}/api/trips/{{plutusTripFinanceLockTripId}}/action-requests/{{plutusTripFinanceLockActionRequestId}}/approve
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceTruckOwnerToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {}
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+  res.body.data.status: eq APPROVED
+}
+
+docs {
+  Frees the truck for the next run. If a run stopped before this step, do these two calls by hand.
+}

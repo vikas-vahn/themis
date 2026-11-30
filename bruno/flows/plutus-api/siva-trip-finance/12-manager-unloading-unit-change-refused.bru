@@ -1,0 +1,38 @@
+meta {
+  name: Manager: change the unloading unit: 409 RATE_EDIT_NOT_ALLOWED
+  type: http
+  seq: 12
+}
+
+put {
+  url: {{baseUrl}}/api/v2/trips/{{plutusTripFinanceTripId}}/unloading
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceManagerToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "type": "PERKG",
+    "quantity": 9500
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 409
+  res.body.success: eq false
+  res.body.data.errorCode: eq RATE_EDIT_NOT_ALLOWED
+}
+
+docs {
+  A manager changes quantities only. Switching the stored unloading from per tonne to per kg would drop the stored rate and
+  total, so it is refused with 409 RATE_EDIT_NOT_ALLOWED (round 1: unloading doc fix). Nothing is changed.
+}

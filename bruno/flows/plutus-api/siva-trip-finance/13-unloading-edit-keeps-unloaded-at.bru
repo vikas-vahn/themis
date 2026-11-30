@@ -1,0 +1,45 @@
+meta {
+  name: Correct the unloading quantity without unloadedAt: the time is kept
+  type: http
+  seq: 13
+}
+
+put {
+  url: {{baseUrl}}/api/v2/trips/{{plutusTripFinanceTripId}}/unloading
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "type": "PERTONNE",
+    "quantity": 9.4
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+  res.body.data.unloading.quantity: eq 9.4
+  res.body.data.shortage.quantity: eq 0.6
+}
+
+tests {
+  test("unloadedAt is the one recorded in the unloading step", function () {
+    expect(JSON.stringify(res.body.data.unloading.unloadedAt.slice(0, 6))).to.equal(bru.getVar("plutusTripFinanceUnloadedAt"));
+  });
+}
+
+docs {
+  Round 1 doc fix: an unloading edit that omits unloadedAt keeps the stored time instead of moving it to now. Compares
+  with the time captured in the first unloading step. The next steps clear the unloading again.
+}

@@ -1,0 +1,40 @@
+meta {
+  name: Hirer: Actual Freight Revenue is not supported: 409 ACTUAL_FREIGHT_NOT_SUPPORTED
+  type: http
+  seq: 56
+}
+
+put {
+  url: {{baseUrl}}/api/v2/trips/{{plutusTripFinanceLockTripId}}/pnl-settings
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "actualFreight": {
+      "type": "PERTONNE",
+      "quantity": 9.5,
+      "perUnitCost": 1100
+    }
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 409
+  res.body.success: eq false
+  res.body.data.errorCode: eq ACTUAL_FREIGHT_NOT_SUPPORTED
+}
+
+docs {
+  A truck you hired has no Actual Freight Revenue; only the P&L basis can be set.
+}

@@ -1,0 +1,37 @@
+meta {
+  name: Hirer: change the unloading: 409 HIRE_SETTLED
+  type: http
+  seq: 71
+}
+
+put {
+  url: {{baseUrl}}/api/v2/trips/{{plutusTripFinanceLockTripId}}/unloading
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "type": "PERTONNE",
+    "quantity": 9
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 409
+  res.body.success: eq false
+  res.body.data.errorCode: eq HIRE_SETTLED
+}
+
+docs {
+  Once the hire is settled a stored unloading can't be changed.
+}

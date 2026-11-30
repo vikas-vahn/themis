@@ -1,0 +1,35 @@
+meta {
+  name: Manager: list salary settings (only the trucks they manage)
+  type: http
+  seq: 27
+}
+
+get {
+  url: {{baseUrl}}/api/v2/trucks/expense-settings
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceManagerToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+  res.body.data: isArray
+}
+
+tests {
+  test("only managed trucks, including the test truck", function () {
+    const ids = res.body.data.map(function (r) { return r.truckId; });
+    expect(ids).to.include(bru.getEnvVar("plutusTripFinanceTruckId") * 1);
+    const all = bru.getVar("plutusTripFinanceCompanyTruckCount");
+    if (all) { expect(ids.length).to.be.at.most(all * 1); }
+  });
+}
+
+docs {
+  A TRUCK_MANAGER only gets the trucks they manage (the list is never longer than the owner's).
+}

@@ -1,0 +1,36 @@
+meta {
+  name: Fuel calculation: list of the company's drivers
+  type: http
+  seq: 33
+}
+
+get {
+  url: {{baseUrl}}/api/v2/drivers/fuel-calculation
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+  res.body.data: isArray
+}
+
+tests {
+  test("the test driver row shows the driver setting", function () {
+    res.body.data.forEach(function (r) { expect(r).to.have.all.keys("driverId", "fuelCalculationType", "effective", "source"); });
+    const mine = res.body.data.find(function (r) { return r.driverId === bru.getEnvVar("plutusTripFinanceDriverId") * 1; });
+    expect(mine, "test driver row").to.not.equal(undefined);
+    expect(mine.fuelCalculationType).to.equal("FUEL_BUDGET");
+    expect(mine.source).to.equal("DRIVER");
+  });
+}
+
+docs {
+  `GET /api/v2/drivers/fuel-calculation[?torgId=]`: `[{driverId, fuelCalculationType, effective, source}]` for the company's live drivers.
+}

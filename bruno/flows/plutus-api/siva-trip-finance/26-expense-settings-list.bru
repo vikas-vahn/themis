@@ -1,0 +1,42 @@
+meta {
+  name: List the company's trucks' salary settings
+  type: http
+  seq: 26
+}
+
+get {
+  url: {{baseUrl}}/api/v2/trucks/expense-settings
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+  res.body.data: isArray
+}
+
+tests {
+  test("a row per truck with method and percent, including the test truck", function () {
+    const rows = res.body.data;
+    rows.forEach(function (r) {
+      expect(r).to.have.all.keys("truckId", "salaryMethod", "salaryPercent");
+      expect(["TRIP_SHEET", "PERCENT_OF_FREIGHT"]).to.include(r.salaryMethod);
+    });
+    const mine = rows.find(function (r) { return r.truckId === bru.getEnvVar("plutusTripFinanceTruckId") * 1; });
+    expect(mine, "test truck row").to.not.equal(undefined);
+    expect(mine.salaryMethod).to.equal("TRIP_SHEET");
+    expect(mine.salaryPercent).to.equal(null);
+  });
+}
+
+docs {
+  `GET /api/v2/trucks/expense-settings[?torgId=]` (round 1): `[{truckId, salaryMethod, salaryPercent}]` for the caller's live
+  trucks, in one call; salaryMethod reads TRIP_SHEET when never set. VAHN_ADMIN must pass torgId. Runs after the restore step,
+  so the test truck reads TRIP_SHEET with no percent.
+}

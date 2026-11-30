@@ -1,0 +1,36 @@
+meta {
+  name: Hirer: change the P&L basis: 409 HIRE_SETTLED
+  type: http
+  seq: 72
+}
+
+put {
+  url: {{baseUrl}}/api/v2/trips/{{plutusTripFinanceLockTripId}}/pnl-settings
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "useUnloadingForPnl": false
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 409
+  res.body.success: eq false
+  res.body.data.errorCode: eq HIRE_SETTLED
+}
+
+docs {
+  The P&L basis (set in step 55) is frozen too.
+}

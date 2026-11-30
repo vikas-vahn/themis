@@ -1,0 +1,41 @@
+meta {
+  name: Fuel calculation: put the driver's own setting back
+  type: http
+  seq: 36
+}
+
+put {
+  url: {{baseUrl}}/api/v2/drivers/{{plutusTripFinanceDriverId}}/fuel-calculation
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "fuelCalculationType": {{plutusTripFinanceDriverFuelOriginal}}
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+}
+
+tests {
+  test("back to the original own value", function () {
+    expect(JSON.stringify(res.body.data.fuelCalculationType)).to.equal(bru.getVar("plutusTripFinanceDriverFuelOriginal"));
+  });
+}
+
+docs {
+  PUT with the captured original (null clears it).
+}

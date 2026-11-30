@@ -1,0 +1,38 @@
+meta {
+  name: Fuel calculation: set the driver to FUEL_BUDGET (wins over the company)
+  type: http
+  seq: 32
+}
+
+put {
+  url: {{baseUrl}}/api/v2/drivers/{{plutusTripFinanceDriverId}}/fuel-calculation
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "fuelCalculationType": "FUEL_BUDGET"
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+  res.body.data.fuelCalculationType: eq FUEL_BUDGET
+  res.body.data.effective: eq FUEL_BUDGET
+  res.body.data.source: eq DRIVER
+}
+
+docs {
+  `PUT /api/v2/drivers/{driverId}/fuel-calculation`: the driver's own setting wins over the company's.
+}

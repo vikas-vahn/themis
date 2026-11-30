@@ -1,0 +1,37 @@
+meta {
+  name: Repeat the settle: 409 HIRE_ALREADY_PAID
+  type: http
+  seq: 62
+}
+
+post {
+  url: {{baseUrl}}/api/v2/trips/{{plutusTripFinanceLockTripId}}/hire-payments
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "paidVia": "CASH",
+    "paidOn": "{{plutusTripFinanceLockPaidOn}}"
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 409
+  res.body.success: eq false
+  res.body.data.errorCode: eq HIRE_ALREADY_PAID
+}
+
+docs {
+  The balance is zero, so a repeated settle tap is refused. Nothing is recorded.
+}

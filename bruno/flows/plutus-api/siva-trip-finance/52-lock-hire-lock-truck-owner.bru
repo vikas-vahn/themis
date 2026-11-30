@@ -1,0 +1,24 @@
+meta {
+  name: Hire lock: the truck owner's company gets 403
+  type: http
+  seq: 52
+}
+
+get {
+  url: {{baseUrl}}/api/v2/trips/{{plutusTripFinanceLockTripId}}/hire-lock
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceTruckOwnerToken}}
+}
+
+assert {
+  res.body.statusCode: eq 403
+  res.body.success: eq false
+}
+
+docs {
+  Only the hirer's roles (and VAHN_ADMIN) read the lock; the company that owns the truck is refused.
+}

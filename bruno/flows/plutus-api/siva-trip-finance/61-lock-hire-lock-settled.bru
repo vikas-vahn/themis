@@ -1,0 +1,30 @@
+meta {
+  name: Hire lock: settled, with the time of the settling payment
+  type: http
+  seq: 61
+}
+
+get {
+  url: {{baseUrl}}/api/v2/trips/{{plutusTripFinanceLockTripId}}/hire-lock
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+  res.body.data.settled: eq true
+}
+
+tests {
+  test("lockedAt is set", function () { expect(res.body.data.lockedAt).to.not.equal(null); });
+}
+
+docs {
+  `lockedAt` is when the settling payment was recorded.
+}

@@ -1,0 +1,35 @@
+meta {
+  name: Hire lock of the market trip (manager): not settled
+  type: http
+  seq: 41
+}
+
+get {
+  url: {{baseUrl}}/api/v2/trips/{{plutusTripFinanceMarketTripId}}/hire-lock
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceManagerToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+  res.body.data.settled: eq false
+}
+
+tests {
+  test("shape and no lock time", function () {
+    expect(res.body.data).to.have.all.keys("tripId", "settled", "lockedAt");
+    expect(res.body.data.lockedAt).to.equal(null);
+    expect(res.body.data.tripId).to.equal(bru.getEnvVar("plutusTripFinanceMarketTripId") * 1);
+  });
+}
+
+docs {
+  `GET /api/v2/trips/{tripId}/hire-lock` (round 1): `{tripId, settled, lockedAt}`, for every hirer role that can open the trip
+  (a TRUCK_MANAGER included) and VAHN_ADMIN. The shared market trip is only ever partially paid here, so it stays unlocked.
+}

@@ -1,0 +1,36 @@
+meta {
+  name: v1 trip edit changing the hire cost: 409 HIRE_SETTLED
+  type: http
+  seq: 65
+}
+
+put {
+  url: {{baseUrl}}/api/trips/{{plutusTripFinanceLockTripId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "freightDetails": "{\"remarks\": null, \"revenue\": null, \"hireCost\": 6000, \"startDate\": 1790662498684, \"isRoundTrip\": false, \"freightChargeDetails\": {\"type\": \"PERTONNE\", \"quantity\": 10, \"perUnitCost\": 1500, \"totalAmount\": 15000}}"
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 409
+  res.body.success: eq false
+  res.body.data.errorCode: eq HIRE_SETTLED
+}
+
+docs {
+  `PUT /api/trips/{id}` with a different hireCost (or revenue) in freightDetails is refused on a settled trip; an unchanged echo passes.
+}

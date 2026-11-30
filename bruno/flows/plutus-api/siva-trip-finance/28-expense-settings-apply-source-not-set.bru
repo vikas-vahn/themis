@@ -1,0 +1,36 @@
+meta {
+  name: Apply to same GVW from a truck with no salary setting: 409 SOURCE_SALARY_NOT_SET
+  type: http
+  seq: 28
+}
+
+post {
+  url: {{baseUrl}}/api/v2/trucks/{{plutusTripFinanceUnsetSalaryTruckId}}/expense-settings/apply-to-same-gvw?dryRun=true
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {}
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 409
+  res.body.success: eq false
+  res.body.data.errorCode: eq SOURCE_SALARY_NOT_SET
+}
+
+docs {
+  Round 1: copying from a source truck that never had a salary method set is refused (dry run too), so a copy can't reset
+  other trucks. `plutusTripFinanceUnsetSalaryTruckId` (811) is a torg 315 truck nobody has set a salary on; the API can't
+  unset a salary, so if someone sets it, point the var at another truck whose expense settings were never written.
+}

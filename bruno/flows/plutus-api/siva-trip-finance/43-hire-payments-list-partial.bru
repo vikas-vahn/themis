@@ -1,0 +1,44 @@
+meta {
+  name: List hired market trips by status (PARTIALLY_PAID)
+  type: http
+  seq: 43
+}
+
+get {
+  url: {{baseUrl}}/api/v2/trips/hire-payments?status=PARTIALLY_PAID&startDate=2026-01-01&endDate=2026-12-31&skip=0&take=50
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+  res.body.data.data: isArray
+}
+
+tests {
+  test("rows carry hire figures and settled, all PARTIALLY_PAID", function () {
+    res.body.data.data.forEach(function (r) {
+      expect(r.status).to.equal("PARTIALLY_PAID");
+      ["tripId", "tripNumber", "hirePaid", "otherDeductions", "settled"].forEach(function (k) { expect(r).to.have.property(k); });
+    });
+  });
+
+  test("the market trip is in the list, partly paid, not settled", function () {
+    const row = res.body.data.data.find(function (r) { return r.tripId === bru.getEnvVar("plutusTripFinanceMarketTripId") * 1; });
+    expect(row, "market trip in PARTIALLY_PAID list").to.not.equal(undefined);
+    expect(row.hirePaid).to.equal(2000);
+    expect(row.balance).to.equal(3000);
+    expect(row.settled).to.equal(false);
+  });
+}
+
+docs {
+  `GET /api/v2/trips/hire-payments?status=&startDate=&endDate=&skip=&take=`: the company's hired market trips, newest start first,
+  wrapped as {data, skip, take, total, hasMore}. Round 1 adds `settled` to each row. Cancelled trips with nothing paid are left out.
+}

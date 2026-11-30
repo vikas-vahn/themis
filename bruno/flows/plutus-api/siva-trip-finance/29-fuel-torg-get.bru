@@ -1,0 +1,42 @@
+meta {
+  name: Fuel calculation: the company's setting (remember it)
+  type: http
+  seq: 29
+}
+
+get {
+  url: {{baseUrl}}/api/v2/torgs/fuel-calculation
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+script:post-response {
+  bru.setVar("plutusTripFinanceTorgFuelOriginal", JSON.stringify(res.body.data.fuelCalculationType));
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+  res.body.data.effective: isString
+  res.body.data.source: isString
+}
+
+tests {
+  test("source follows the stored value", function () {
+    const d = res.body.data;
+    expect(["FUEL_BUDGET", "ON_ACTUALS"]).to.include(d.effective);
+    expect(["COMPANY", "CONFIG", "DEFAULT"]).to.include(d.source);
+    if (d.fuelCalculationType) { expect(d.source).to.equal("COMPANY"); expect(d.effective).to.equal(d.fuelCalculationType); }
+  });
+}
+
+docs {
+  `GET /api/v2/torgs/fuel-calculation[?torgId=]` (Fuel on Actuals F1): `{fuelCalculationType (the company's own, null when not
+  set), effective, source (COMPANY, CONFIG or DEFAULT)}`. VAHN_ADMIN must pass torgId. The own value is kept in
+  `plutusTripFinanceTorgFuelOriginal` so the restore step puts it back.
+}

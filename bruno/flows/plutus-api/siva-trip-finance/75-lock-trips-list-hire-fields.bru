@@ -1,0 +1,41 @@
+meta {
+  name: GET /api/v2/trips: hire status on the hirer's market trip row
+  type: http
+  seq: 75
+}
+
+get {
+  url: {{baseUrl}}/api/v2/trips?skip=0&take=50
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+}
+
+tests {
+  test("the market row carries hirePaymentStatus, hireBalance and settled; owned rows do not", function () {
+    const rows = res.body.data.data;
+    const row = rows.find(function (r) { return r.id === bru.getVar("plutusTripFinanceLockTripId") * 1; });
+    expect(row, "throwaway trip in the first 50 rows").to.not.equal(undefined);
+    expect(row.hirePaymentStatus).to.equal("PAID");
+    expect(row.hireBalance).to.equal(-100);
+    expect(row.settled).to.equal(true);
+    rows.filter(function (r) { return r.tripSource !== "MARKET"; }).forEach(function (r) {
+      expect(r).to.not.have.property("hirePaymentStatus");
+      expect(r).to.not.have.property("settled");
+    });
+  });
+}
+
+docs {
+  Round 1 (BQ-2): `hirePaymentStatus`, `hireBalance` and `settled` on the rows of the market trips the caller's company hired, for the
+  finance roles only. Other rows leave them out. The throwaway trip is the newest, so it is in the first page.
+}

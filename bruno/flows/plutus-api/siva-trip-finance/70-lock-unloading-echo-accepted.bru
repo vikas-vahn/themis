@@ -1,0 +1,41 @@
+meta {
+  name: Hirer: an unchanged unloading echo passes
+  type: http
+  seq: 70
+}
+
+put {
+  url: {{baseUrl}}/api/v2/trips/{{plutusTripFinanceLockTripId}}/unloading
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "type": "PERTONNE",
+    "quantity": 9.5
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+  res.body.data.unloading.quantity: eq 9.5
+}
+
+tests {
+  test("the time is kept", function () { expect(JSON.stringify(res.body.data.unloading.unloadedAt.slice(0, 6))).to.equal(bru.getVar("plutusTripFinanceLockUnloadedAt")); });
+}
+
+docs {
+  The same quantity again changes nothing, so it is not refused.
+}

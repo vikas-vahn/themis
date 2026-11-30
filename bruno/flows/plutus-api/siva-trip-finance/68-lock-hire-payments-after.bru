@@ -1,0 +1,32 @@
+meta {
+  name: Hire payments after the extra driver payment: still settled
+  type: http
+  seq: 68
+}
+
+get {
+  url: {{baseUrl}}/api/v2/trips/{{plutusTripFinanceLockTripId}}/hire-payments
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+  res.body.data.settled: eq true
+  res.body.data.otherDeductions.driverPayment: eq 100
+  res.body.data.hirePaid: eq 4500
+}
+
+tests {
+  test("the balance is 5000 - 600 - 4500", function () { expect(res.body.data.balance).to.equal(-100); });
+}
+
+docs {
+  The lock is sticky: settled stays true although the balance moved.
+}

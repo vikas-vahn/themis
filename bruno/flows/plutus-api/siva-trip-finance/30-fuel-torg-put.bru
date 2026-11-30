@@ -1,0 +1,39 @@
+meta {
+  name: Fuel calculation: set the company to ON_ACTUALS
+  type: http
+  seq: 30
+}
+
+put {
+  url: {{baseUrl}}/api/v2/torgs/fuel-calculation
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "fuelCalculationType": "ON_ACTUALS"
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+  res.body.data.fuelCalculationType: eq ON_ACTUALS
+  res.body.data.effective: eq ON_ACTUALS
+  res.body.data.source: eq COMPANY
+}
+
+docs {
+  `PUT /api/v2/torgs/fuel-calculation` (VAHN_ADMIN, TORG_ADMIN, FUND_MANAGER). Applies to trips created after this; a trip keeps the
+  type it was created with. Audited. The restore step puts the original value back.
+}

@@ -1,0 +1,31 @@
+meta {
+  name: Hire lock of the throwaway trip: not settled
+  type: http
+  seq: 51
+}
+
+get {
+  url: {{baseUrl}}/api/v2/trips/{{plutusTripFinanceLockTripId}}/hire-lock
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+  res.body.data.settled: eq false
+  res.body.data.tripId: eq {{plutusTripFinanceLockTripId}}
+}
+
+tests {
+  test("no lock time yet", function () { expect(res.body.data.lockedAt).to.equal(null); });
+}
+
+docs {
+  Before any payment the lock is off.
+}

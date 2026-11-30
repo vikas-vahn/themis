@@ -1,0 +1,48 @@
+meta {
+  name: Hirer: the first unloading is still allowed on a settled trip
+  type: http
+  seq: 69
+}
+
+put {
+  url: {{baseUrl}}/api/v2/trips/{{plutusTripFinanceLockTripId}}/unloading
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "type": "PERTONNE",
+    "quantity": 9.5
+  }
+}
+
+script:post-response {
+  bru.setVar("plutusTripFinanceLockUnloadedAt", JSON.stringify(res.body.data.unloading.unloadedAt.slice(0, 6)));
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+  res.body.data.party: eq HIRER
+  res.body.data.unloading.quantity: eq 9.5
+  res.body.data.unloading.perUnitCost: eq 1500
+  res.body.data.unloading.totalAmount: eq 14250
+  res.body.data.shortage.quantity: eq 0.5
+  res.body.data.shortage.lossInFreight: eq 750
+  res.body.data.pnl.basis: eq UNLOADING
+  res.body.data.pnl.revenue: eq 14250
+}
+
+docs {
+  The hirer's own unloading, priced at its booking freight rate (1500). The first one is allowed after settling; changing or clearing it is not.
+}

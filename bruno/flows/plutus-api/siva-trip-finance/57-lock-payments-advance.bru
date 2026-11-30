@@ -1,0 +1,58 @@
+meta {
+  name: Hirer records an advance of 500 (v1 payments)
+  type: http
+  seq: 57
+}
+
+put {
+  url: {{baseUrl}}/api/market-trips/{{plutusTripFinanceLockRequestId}}/payments
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "payments": [
+      {
+        "type": "ADVANCE_GIVEN",
+        "amount": {{plutusTripFinanceLockAdvance}},
+        "paymentMode": "CASH",
+        "paidOn": {{plutusTripFinanceLockPaidOnMs}}
+      }
+    ]
+  }
+}
+
+script:pre-request {
+  bru.setVar("plutusTripFinanceLockAdvance", 500);
+  bru.setVar("plutusTripFinanceLockPaidOnMs", Date.now() - 60000);
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+}
+
+tests {
+  test("one ADVANCE_GIVEN row of 500", function () {
+    const rows = res.body.data;
+    expect(rows).to.be.an("array");
+    expect(rows.length).to.equal(1);
+    expect(rows[0].type).to.equal("ADVANCE_GIVEN");
+    expect(rows[0].amount).to.equal(500);
+  });
+}
+
+docs {
+  `PUT /api/market-trips/{requestId}/payments` replaces the stored advance / driver payment / fuel rows. It is the only stored row
+  until the hire settles; steps 66-67 show that it is then frozen and that a new type can still be added.
+}

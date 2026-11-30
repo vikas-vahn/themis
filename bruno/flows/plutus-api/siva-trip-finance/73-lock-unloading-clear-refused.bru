@@ -1,0 +1,26 @@
+meta {
+  name: Hirer: clear the unloading: 409 HIRE_SETTLED
+  type: http
+  seq: 73
+}
+
+delete {
+  url: {{baseUrl}}/api/v2/trips/{{plutusTripFinanceLockTripId}}/unloading
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 409
+  res.body.success: eq false
+  res.body.data.errorCode: eq HIRE_SETTLED
+}
+
+docs {
+  A stored unloading can't be cleared on a settled trip.
+}

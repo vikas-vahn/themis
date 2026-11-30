@@ -1,0 +1,32 @@
+meta {
+  name: Hire payments: balance 4500 after the advance (PARTIALLY_PAID)
+  type: http
+  seq: 58
+}
+
+get {
+  url: {{baseUrl}}/api/v2/trips/{{plutusTripFinanceLockTripId}}/hire-payments
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+  res.body.data.hireCost: eq 5000
+  res.body.data.otherDeductions.advance: eq 500
+  res.body.data.hirePaid: eq 0
+  res.body.data.balance: eq 4500
+  res.body.data.status: eq PARTIALLY_PAID
+  res.body.data.settled: eq false
+  res.body.data.entries.length: eq 0
+}
+
+docs {
+  balance = hire cost - advance - driver payment - fuel - hire payments = 5000 - 500; the advance already counts as paid, so the status is PARTIALLY_PAID although no hire payment exists.
+}

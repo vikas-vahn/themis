@@ -1,0 +1,37 @@
+meta {
+  name: Hirer: use the unloading for the P&L (before the hire is settled)
+  type: http
+  seq: 55
+}
+
+put {
+  url: {{baseUrl}}/api/v2/trips/{{plutusTripFinanceLockTripId}}/pnl-settings
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "useUnloadingForPnl": true
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+  res.body.data.party: eq HIRER
+  res.body.data.pnl.useUnloadingForPnl: eq true
+}
+
+docs {
+  The hirer's admin may set only its own `useUnloadingForPnl`. Allowed while the hire is not settled; step 72 shows it is then frozen.
+}

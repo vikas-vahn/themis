@@ -1,0 +1,39 @@
+meta {
+  name: Throwaway market trip: the hirer asks to cancel it
+  type: http
+  seq: 76
+}
+
+delete {
+  url: {{baseUrl}}/api/trips/{{plutusTripFinanceLockTripId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {}
+}
+
+script:post-response {
+  bru.setVar("plutusTripFinanceLockActionRequestId", res.body.data.actionRequestId);
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+  res.body.data.status: eq PENDING
+}
+
+docs {
+  Cleanup: an owner-managed market trip is cancelled by a request the other company approves. A cancelled trip with hire payments
+  still shows in the hire-payments list as a settled record.
+}

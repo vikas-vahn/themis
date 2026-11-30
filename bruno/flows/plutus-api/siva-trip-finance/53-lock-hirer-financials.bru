@@ -1,0 +1,41 @@
+meta {
+  name: Hirer financials: party HIRER, loading is its booking, expenses the hire cost
+  type: http
+  seq: 53
+}
+
+get {
+  url: {{baseUrl}}/api/v2/trips/{{plutusTripFinanceLockTripId}}/financials
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+  res.body.data.party: eq HIRER
+  res.body.data.loading.type: eq PERTONNE
+  res.body.data.loading.quantity: eq 10
+  res.body.data.loading.totalAmount: eq 15000
+  res.body.data.pnl.basis: eq FREIGHT
+  res.body.data.pnl.revenue: eq 15000
+  res.body.data.pnl.expenses: eq 5000
+  res.body.data.pnl.amount: eq 10000
+}
+
+tests {
+  test("no salary or actual freight for a hirer", function () {
+    expect(res.body.data).to.not.have.property("salary");
+    expect(res.body.data).to.not.have.property("actualFreight");
+  });
+}
+
+docs {
+  BQ-1: the company that hired the truck can open `GET /api/v2/trips/{id}/financials` on a market trip: `party: HIRER`, loading is its
+  booking freight, pnl = revenue basis minus the hire cost (15000 - 5000).
+}

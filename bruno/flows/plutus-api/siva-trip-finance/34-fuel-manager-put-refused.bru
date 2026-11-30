@@ -1,0 +1,34 @@
+meta {
+  name: Fuel calculation: a manager can't set the company's value (403)
+  type: http
+  seq: 34
+}
+
+put {
+  url: {{baseUrl}}/api/v2/torgs/fuel-calculation
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceManagerToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "fuelCalculationType": "FUEL_BUDGET"
+  }
+}
+
+assert {
+  res.body.statusCode: eq 403
+  res.body.success: eq false
+}
+
+docs {
+  PUT is VAHN_ADMIN, TORG_ADMIN and FUND_MANAGER only; a TRUCK_MANAGER may read the setting but not write it.
+}

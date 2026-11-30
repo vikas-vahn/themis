@@ -1,0 +1,39 @@
+meta {
+  name: Throwaway market trip: the truck owner approves
+  type: http
+  seq: 49
+}
+
+put {
+  url: {{baseUrl}}/api/market-trips/{{plutusTripFinanceLockRequestId}}/approve
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceTruckOwnerToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {}
+}
+
+script:post-response {
+  bru.setVar("plutusTripFinanceLockTripId", res.body.data.id);
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+  res.body.data.status: eq PLANNED
+}
+
+docs {
+  The other company approves; the request becomes a PLANNED trip with the hirer's booking. Captures `plutusTripFinanceLockTripId`.
+  Fails with 'Truck is already on an active or planned trip' when an earlier run left its trip open: cancel it (last two steps).
+}

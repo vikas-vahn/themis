@@ -1,0 +1,40 @@
+meta {
+  name: Fuel calculation: a driver's setting follows the company
+  type: http
+  seq: 31
+}
+
+get {
+  url: {{baseUrl}}/api/v2/drivers/{{plutusTripFinanceDriverId}}/fuel-calculation
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+script:post-response {
+  bru.setVar("plutusTripFinanceDriverFuelOriginal", JSON.stringify(res.body.data.fuelCalculationType));
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+  res.body.data.effective: isString
+}
+
+tests {
+  test("a driver with no setting of their own takes the company's", function () {
+    const d = res.body.data;
+    if (d.fuelCalculationType === null) { expect(d.source).to.equal("COMPANY"); expect(d.effective).to.equal("ON_ACTUALS"); }
+    else { expect(d.source).to.equal("DRIVER"); }
+  });
+}
+
+docs {
+  `GET /api/v2/drivers/{driverId}/fuel-calculation`: `{fuelCalculationType (the driver's own), effective, source (DRIVER, COMPANY,
+  CONFIG or DEFAULT)}`. The driver `plutusTripFinanceDriverId` (891) drives the test trip. Right after the company was set to
+  ON_ACTUALS a driver with nothing of their own reads ON_ACTUALS from COMPANY.
+}

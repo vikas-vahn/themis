@@ -1,0 +1,37 @@
+meta {
+  name: Truck owner on the market trip: 409 MARKET_TRIP_NOT_SUPPORTED
+  type: http
+  seq: 54
+}
+
+put {
+  url: {{baseUrl}}/api/v2/trips/{{plutusTripFinanceLockTripId}}/unloading
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceTruckOwnerToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "type": "PERTONNE",
+    "quantity": 9
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 409
+  res.body.success: eq false
+  res.body.data.errorCode: eq MARKET_TRIP_NOT_SUPPORTED
+}
+
+docs {
+  Only the hirer records an unloading on a market trip; the truck owner's company is still refused with 409 MARKET_TRIP_NOT_SUPPORTED.
+}
