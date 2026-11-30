@@ -1,0 +1,75 @@
+meta {
+  name: Update campaign template ctas (dynamic URL button)
+  type: http
+  seq: 3
+}
+
+put {
+  url: {{baseUrl}}/api/campaign-templates/{{plutusApiCampaignTemplateUpdateId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "ctas": [
+      {
+        "label": "Open Vahn",
+        "type": "URL",
+        "value": "https://app.vahn.in/",
+        "dynamic": true
+      }
+    ]
+  }
+}
+
+script:pre-request {
+  const id = String(bru.interpolate("{{plutusApiCampaignTemplateUpdateId}}") || "").trim();
+  if (!id || id.startsWith("{{")) {
+    throw new Error("plutusApiCampaignTemplateUpdateId is empty: pass --env-var plutusApiCampaignTemplateUpdateId=<id>; nothing sent");
+  }
+}
+
+assert {
+  res.body.success: eq true
+  res.body.statusCode: eq 200
+  res.body.data.ctas: isArray
+}
+
+tests {
+  test("returned URL cta keeps dynamic: true", function() {
+    const sent = req.getBody().ctas;
+    const got = res.body.data.ctas;
+    expect(got.length, "cta count").to.equal(sent.length);
+    sent.forEach((s, i) => {
+      expect(got[i].label).to.equal(s.label);
+      expect(got[i].type).to.equal(s.type);
+      expect(got[i].value).to.equal(s.value);
+      expect(got[i].dynamic, "cta " + i + " dynamic").to.equal(s.dynamic);
+    });
+  });
+}
+
+docs {
+  WRITES. `PUT /api/campaign-templates/{id}` (`CampaignTemplateResource.update`) changes a live `campaign_templates` row and evicts the
+  send-path cache, so the next campaign send uses it. VAHN_ADMIN only. Do not run against production.
+
+  Partial update: only non-null fields are applied, so this body sends just `ctas`. `ctas` REPLACES the whole list, so before running,
+  read the template with "Get campaign template" and put its full cta list in the body, changing only what you mean to change; the sample
+  body is a placeholder with one dynamic URL button.
+
+  `plutusApiCampaignTemplateUpdateId` is a placeholder: pass `--env-var plutusApiCampaignTemplateUpdateId=<id>`; the script refuses to send
+  while it is empty. It is deliberately not the id the GET requests use.
+
+  The test checks the returned ctas equal what was sent, including `dynamic: true`. It fails if the backend drops the flag (the
+  `CampaignTemplateDTO.Cta` has `@JsonIgnoreProperties(ignoreUnknown = true)`, so a field it does not declare is dropped silently).
+  On plutus-java branch topic/whatsapp-funnel-v2-triggers, `Cta` declared only label, type and value when this was written.
+}

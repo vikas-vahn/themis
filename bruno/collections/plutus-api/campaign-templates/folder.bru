@@ -1,0 +1,13 @@
+meta {
+  name: campaign-templates
+}
+
+docs {
+  Admin API for the WhatsApp/Push lifecycle campaign templates (`CampaignTemplateResource`, `common/controller/CampaignTemplateResource.java`,
+  table `campaign_templates`). VAHN_ADMIN only: put a VAHN_ADMIN token in `accessToken` (or pass `--env-var accessToken=...`).
+  Responses go through `ApiResponseFilter`: `{ success, data, statusCode }`; 400/404/409 come back as HTTP 200 with the real `statusCode`
+  and `data` = `{ error }`.
+
+  01 list and 02 get are read-only. 03 update WRITES. Run 01 first: it stores the first template's id in the runtime var
+  `plutusApiCampaignTemplateId` for 02.
+}

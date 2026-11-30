@@ -1,0 +1,41 @@
+meta {
+  name: Get campaign template
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/campaign-templates/{{plutusApiCampaignTemplateId}}
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+assert {
+  res.body.success: eq true
+  res.body.statusCode: eq 200
+  res.body.data.id: isNumber
+  res.body.data.messageRef: isString
+  res.body.data.ctas: isArray
+}
+
+tests {
+  test("id matches the one asked for; dynamic, when present, is a boolean", function() {
+    expect(String(res.body.data.id)).to.equal(String(bru.getVar("plutusApiCampaignTemplateId")));
+    (res.body.data.ctas || []).forEach(c => {
+      if (c.dynamic !== undefined && c.dynamic !== null) {
+        expect(c.dynamic, "cta dynamic").to.be.a("boolean");
+      }
+    });
+  });
+}
+
+docs {
+  Reads one campaign template by id (`CampaignTemplateResource.get`). VAHN_ADMIN only, read-only. An unknown id returns HTTP 200 with
+  `statusCode` 404 and `data.error`.
+
+  The id comes from runtime var `plutusApiCampaignTemplateId`, which "List campaign templates" sets to the first row. To read a specific
+  template, pass `--env-var plutusApiCampaignTemplateId=<id>`.
+}

@@ -1,0 +1,53 @@
+meta {
+  name: List campaign templates
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/campaign-templates?messageRef=&language=&channel=
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+script:post-response {
+  // runtime var only (not written to the env file); 02 uses it unless plutusApiCampaignTemplateId is passed in
+  const items = res.body && Array.isArray(res.body.data) ? res.body.data : [];
+  if (items.length > 0 && !bru.getVar("plutusApiCampaignTemplateId")) {
+    bru.setVar("plutusApiCampaignTemplateId", items[0].id);
+  }
+}
+
+assert {
+  res.body.success: eq true
+  res.body.statusCode: eq 200
+  res.body.data: isArray
+}
+
+tests {
+  test("every cta has a label and type; dynamic, when present, is a boolean", function() {
+    const items = Array.isArray(res.body.data) ? res.body.data : [];
+    items.forEach(t => (t.ctas || []).forEach(c => {
+      expect(c.label, "cta label").to.be.a("string");
+      expect(c.type, "cta type").to.be.a("string");
+      if (c.dynamic !== undefined && c.dynamic !== null) {
+        expect(c.dynamic, "cta dynamic").to.be.a("boolean");
+      }
+    }));
+  });
+}
+
+docs {
+  Lists non-deleted campaign templates, sorted by messageRef then language (`CampaignTemplateResource.list`). VAHN_ADMIN only, read-only.
+  Optional filters: `messageRef`, `language`, `channel`; blank values are ignored.
+
+  `data` is an array of templates: `id`, `messageRef`, `language`, `channel`, `category`, `gupshupTemplateName`, `gupshupTemplateId`,
+  `approvalStatus`, `variableCount`, `headerType`, `headerText`, `headerMediaUrl`, `bodyText`, `footerText`, `ctas`, `createdAt`, `updatedAt`.
+  A cta is `{ label, type, value }` (type URL, QUICK_REPLY or PUSH_NOTIFICATION_TYPE) and may carry a boolean `dynamic` on a URL button
+  (a dynamic button's value is a Gupshup-approved base URL plus a per-send suffix).
+
+  Stores the first id in runtime var `plutusApiCampaignTemplateId` for the get request.
+}
