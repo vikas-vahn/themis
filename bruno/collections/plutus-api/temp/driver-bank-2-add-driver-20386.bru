@@ -1,0 +1,41 @@
+meta {
+  name: Driver bank 2/3 - POST /api/bank-accounts (driver 20386)
+  type: http
+  seq: 19
+}
+
+post {
+  url: {{baseUrl}}/api/bank-accounts
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  {
+    "driverId": 20386,
+    "beneficiaryName": "Raj Kumar",
+    "accountNumber": "",
+    "ifscCode": "",
+    "bankName": "",
+    "accountType": "SAVINGS"
+  }
+}
+
+docs {
+  Step 2 of 3. Adds a bank account to driver 20386 "Raj Kumar" (torg 5414, truck RJ14GK1809).
+  Fill in `accountNumber`, `ifscCode` and `bankName` (and fix `beneficiaryName` to the name on the account) before sending. They're left blank so an unfilled send fails validation and saves nothing.
+  Leave `torgId` out: with a torg id the account is created for the company, not the driver.
+  `BankAccountResource.createBankAccount` (plutus-java `onboarding/controller/BankAccountResource.java:262`) → `BankAccountService.createBankAccountWithVerification`, called as VAHN_ADMIN.
+  Makes one paid Surepass bank verification call per send, so don't send it twice.
+  - Success: 201 with the account. `verified: true` means Surepass confirmed it. A response with verification notes "Bank account verification failed" means the account was saved but not verified; check the number and IFSC before retrying.
+  - 400 "Bank account already exists": this number + IFSC is already on another driver, torg or fuel station. Stop and find out whose it is; don't work around it.
+  - 400/422 on validation: a required field is blank or the account number is malformed. Nothing was saved.
+}

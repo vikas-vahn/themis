@@ -1,0 +1,25 @@
+meta {
+  name: Driver bank 3/3 - GET /api/drivers/{id}/bank-accounts (driver 20386)
+  type: http
+  seq: 20
+}
+
+get {
+  url: {{baseUrl}}/api/drivers/:id/bank-accounts
+  body: none
+  auth: bearer
+}
+
+params:path {
+  id: 20386
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+docs {
+  Step 3 of 3. Confirms the account from step 2 is now linked to driver 20386.
+  - Expected: 200 with one account. Check the last digits of `accountNumber`, the `ifscCode`, `verified` and `status`.
+  - Empty list: step 2 didn't save. Read its response before retrying.
+}

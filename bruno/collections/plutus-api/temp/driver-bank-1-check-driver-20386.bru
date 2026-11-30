@@ -1,0 +1,28 @@
+meta {
+  name: Driver bank 1/3 - GET /api/drivers/{id}/bank-accounts (driver 20386)
+  type: http
+  seq: 18
+}
+
+get {
+  url: {{baseUrl}}/api/drivers/:id/bank-accounts
+  body: none
+  auth: bearer
+}
+
+params:path {
+  id: 20386
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+docs {
+  Step 1 of 3. Read-only check before adding Raj Kumar's bank account.
+  Driver 20386 "Raj Kumar" (user 26503), torg 5414 PHOENIX INDIA VALUE CHAIN, assigned to truck 6836 RJ14GK1809.
+  Prod check on 2026-11-30: no bank account, no UPI handle, no PAN for this driver.
+  `DriverResource.getDriverBankAccounts` (plutus-java `common/controller/DriverResource.java:1239`), called as VAHN_ADMIN.
+  - Expected: 200 with `[]`. Go on to step 2.
+  - A non-empty list: someone has already added an account. Stop and compare it with the details you were given before adding another.
+}
