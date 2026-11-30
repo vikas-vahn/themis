@@ -1,0 +1,23 @@
+meta {
+  name: 6 - GET /api/pan/torg/8054/all
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/pan/torg/:torgId/all
+  body: none
+  auth: bearer
+}
+
+params:path {
+  torgId: 8054
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+docs {
+  `PANCardResource.getAllPanCardsByTorgId`, read only. Confirms torg 8054 has both PANs (8351 and the new one) and their status.
+}

@@ -1,0 +1,42 @@
+meta {
+  name: 1 - POST /api/pan/torg/8054/additional (MADHU DEVI)
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/pan/torg/:torgId/additional
+  body: json
+  auth: bearer
+}
+
+params:path {
+  torgId: 8054
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  {
+    "panNumber": "EFFPD3723H",
+    "holderName": "MADHU DEVI",
+    "phone": "9549964915",
+    "isSoleProprietor": true,
+    "businessName": ""
+  }
+}
+
+docs {
+  `PANCardResource.createAdditionalPANCard` (plutus-java `onboarding/controller/PANCardResource.java:439`), VAHN_ADMIN.
+  Adds the PAN to torg 8054 and verifies it with the PAN provider in the same call (a paid provider call).
+  Expect HTTP 201 with `status: VERIFIED`. Errors are HTTP 400 with a plain-string message.
+  - `phone` must not be on any other PAN. It becomes the IOCL customer mobile, so it must also be new to IOCL.
+    9549964915 is the login of user 26896 (torg 8121, which has no PAN) and the mobile on inactive BPCL card 14260.
+  - If the name check fails (holder name vs provider), the PAN comes back unverified; stop and check before step 2.
+}

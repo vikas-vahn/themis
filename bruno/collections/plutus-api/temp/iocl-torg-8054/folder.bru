@@ -1,0 +1,21 @@
+meta {
+  name: iocl-torg-8054 (MADHU DEVI PAN)
+  seq: 20
+}
+
+docs {
+  One-off: put torg 8054's trucks on a second PAN (holder MADHU DEVI) and issue IOCL cards on it.
+  The torg's existing PAN (pan_card 8351) is already registered with IOCL outside Vahn, so IOCL refuses it.
+  Production state checked 2026-11-30:
+  - The new PAN is not stored on any pan_card yet.
+  - 15 live trucks, none with a truck fuel card; 13 have a driver (10078 and 10079 have none).
+  - No RC on the torg is in MADHU DEVI's name. The trucks are already VERIFIED, and attach-to-pan
+    skips the owner-name check for VERIFIED trucks, so they stay VERIFIED.
+  - Drivers hold BPCL cards on their own phones; that does not block an IOCL card.
+
+  Run in order: 1, 2, wait about a minute, 3. If truck 10077 has an IOCL card, run 5 then 6.
+  If it has none, run 4 (the real error is in the plutus logs) and fix that before 5.
+  Step 2 moves one truck only so the IOCL customer is created once; moving all 13 together
+  would queue 13 card jobs that each try to create the same customer.
+  Use the prod environment with your own adminStaticToken; never commit the token.
+}

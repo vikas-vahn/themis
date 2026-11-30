@@ -1,0 +1,26 @@
+meta {
+  name: 3 - GET /api/trucks/torg/fuel-cards (torg 8054, IOCL)
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/trucks/torg/fuel-cards?torgId=8054&provider=IOCL
+  body: none
+  auth: bearer
+}
+
+params:query {
+  torgId: 8054
+  provider: IOCL
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+docs {
+  Read only. Run after step 2 (wait about a minute for the queue) and again after step 5.
+  After step 2, expect an ACTIVE IOCL card on truck 10077. After step 5, one per truck:
+  10077, 10081-10092.
+}

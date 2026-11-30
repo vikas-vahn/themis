@@ -1,0 +1,34 @@
+meta {
+  name: 2 - POST /api/trucks/attach-to-pan (truck 10077 only)
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/trucks/attach-to-pan
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  {
+    "panNumber": "EFFPD3723H",
+    "truckIds": [10077]
+  }
+}
+
+docs {
+  `TruckResource.attachTrucksToPan` -> `TruckService.attachTrucksToPANCard` (plutus-java `common/controller/TruckResource.java:477`), VAHN_ADMIN.
+  Moves truck 10077 (reg ending 6811, driver 20660) onto the new PAN. Expect `count: 1`.
+  Side effect, real external write: it queues fuel card creation with no provider, which tries IOCL first.
+  The IOCL attempt creates the IOCL customer for the new PAN (mobile = the PAN's phone), then the card on the driver's phone.
+  If IOCL fails, it falls back to BPCL for the truck; the driver's phone already holds BPCL card 14259, so that is expected to fail too.
+}

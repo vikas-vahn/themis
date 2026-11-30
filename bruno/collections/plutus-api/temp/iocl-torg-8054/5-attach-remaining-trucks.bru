@@ -1,0 +1,33 @@
+meta {
+  name: 5 - POST /api/trucks/attach-to-pan (12 remaining trucks)
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/trucks/attach-to-pan
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  {
+    "panNumber": "EFFPD3723H",
+    "truckIds": [10081, 10082, 10083, 10084, 10085, 10086, 10087, 10088, 10089, 10090, 10091, 10092]
+  }
+}
+
+docs {
+  Run only after truck 10077 has an IOCL card, so the IOCL customer already exists.
+  Expect `count: 12`. Same side effect as step 2: one IOCL card job per truck, on each driver's phone.
+  Then run step 3 and use step 4 for any truck still missing a card.
+  Not included: 10078 and 10079 have no driver (and 10078 is PAN_CARD_NOT_VALID).
+}
