@@ -1,0 +1,61 @@
+meta {
+  name: Detention on the shared (unlocked) market trip: store both sides
+  type: http
+  seq: 94
+}
+
+put {
+  url: {{baseUrl}}/api/market-trips/{{plutusTripFinanceMarketRequestId}}/payments?includeDetention=true
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "payments": [
+      {
+        "type": "DETENTION_CUSTOMER",
+        "quantity": 1,
+        "pricePerUnit": 500,
+        "note": "themis detention"
+      },
+      {
+        "type": "DETENTION_OWNER",
+        "quantity": 2,
+        "pricePerUnit": 300
+      }
+    ]
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+}
+
+tests {
+  test("rows: DETENTION_CUSTOMER, DETENTION_OWNER", function () {
+    expect(res.body.data.map(function (p) { return p.type; }).sort()).to.deep.equal(["DETENTION_CUSTOMER", "DETENTION_OWNER"]);
+  });
+
+  test("amounts are days x rate", function () {
+    const by = {};
+    res.body.data.forEach(function (p) { by[p.type] = p.amount; });
+    expect(by.DETENTION_CUSTOMER).to.equal(500);
+    expect(by.DETENTION_OWNER).to.equal(600);
+  });
+}
+
+docs {
+  The unlocked trip `plutusTripFinanceMarketTripId` (request `plutusTripFinanceMarketRequestId`, 585): detention can be stored, kept, removed. These steps
+  remove what they add (steps 99-100). It has no hire cost, so no hire balance moves.
+}

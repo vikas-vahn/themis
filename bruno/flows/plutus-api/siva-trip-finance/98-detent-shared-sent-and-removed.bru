@@ -1,0 +1,46 @@
+meta {
+  name: A type both sent and removed: 400
+  type: http
+  seq: 98
+}
+
+put {
+  url: {{baseUrl}}/api/market-trips/{{plutusTripFinanceMarketRequestId}}/payments
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "payments": [
+      {
+        "type": "DETENTION_CUSTOMER",
+        "quantity": 1,
+        "pricePerUnit": 500,
+        "note": "themis detention"
+      }
+    ],
+    "removeTypes": ["DETENTION_CUSTOMER"]
+  }
+}
+
+assert {
+  res.body.statusCode: eq 400
+  res.body.success: eq false
+}
+
+tests {
+  test("says so", function () { expect(res.body.message).to.contain("can't be both sent and removed"); });
+}
+
+docs {
+  Nothing is changed.
+}

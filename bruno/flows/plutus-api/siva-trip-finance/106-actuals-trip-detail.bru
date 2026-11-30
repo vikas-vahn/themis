@@ -1,0 +1,41 @@
+meta {
+  name: GET /api/trips/v2/{id} on an ON_ACTUALS trip: driverAmountDue and fuelActuals
+  type: http
+  seq: 106
+}
+
+get {
+  url: {{baseUrl}}/api/trips/v2/{{plutusTripFinanceActualsTripId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+  res.body.data.fuelCalculationType: eq ON_ACTUALS
+}
+
+tests {
+  test("driverAmountDue {budget, paid, due}", function () {
+    const d = res.body.data.driverAmountDue;
+    expect(d).to.have.all.keys("budget", "paid", "due");
+    expect(d.due).to.be.closeTo(d.budget - d.paid, 0.01);
+  });
+
+  test("fuelActuals carries the swiped litres (0 with no fuel purchase)", function () {
+    const f = res.body.data.fuelActuals;
+    expect(f).to.have.property("swipeLitres");
+    expect(f.swipeLitres).to.equal(0);
+  });
+}
+
+docs {
+  F3: `driverAmountDue {budget, paid, due}` for the owner viewer (due < 0 means the driver owes). F4: `fuelActuals {swipeLitres, mileageKmpl?, baselineKmpl?}` on
+  ON_ACTUALS trips only; mileage appears only once there are swiped litres and distance. No fuel was bought on this trip, so swipeLitres is 0.
+}

@@ -1,0 +1,31 @@
+meta {
+  name: Fuel on Actuals: delete the test trip
+  type: http
+  seq: 115
+}
+
+delete {
+  url: {{baseUrl}}/api/trips/{{plutusTripFinanceActualsTripId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {}
+}
+
+tests {
+  test("deleted (HTTP 204 or 200)", function () { expect([200, 204]).to.include(res.status); });
+}
+
+docs {
+  Removes the trip this part made, so truck 811 and the driver are free again.
+}

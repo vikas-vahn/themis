@@ -1,0 +1,36 @@
+meta {
+  name: Driver payment summary of the ON_ACTUALS trip: fuel is 0 on both sides
+  type: http
+  seq: 114
+}
+
+get {
+  url: {{baseUrl}}/api/v2/trips/{{plutusTripFinanceActualsTripId}}/driver-payment-summary
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+  res.body.data.payable.fuel: eq 0
+  res.body.data.paid.fuel: eq 0
+}
+
+tests {
+  test("totals add up", function () {
+    const d = res.body.data;
+    expect(d.payable.total).to.equal(d.payable.salary + d.payable.fooding + d.payable.miscellaneous + d.payable.loading + d.payable.repairs + d.payable.challan + d.payable.otherCharges + d.payable.fuel);
+    expect(d.remaining).to.equal(d.payable.total - d.paid.total - d.paidToEarlierDrivers.total);
+  });
+}
+
+docs {
+  F3: `payable.fuel` (the budgeted fuel, FUEL_FULL and FUEL_EMPTY) and `paid.fuel` (fuel card purchases, fuel on credit, Gold fuel station) are 0 on an ON_ACTUALS trip. On the
+  budget trip (step 18) payable.fuel is the fuel budget.
+}

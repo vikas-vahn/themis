@@ -1,0 +1,54 @@
+meta {
+  name: POST /api/v2/trips/driver-due: per trip and total
+  type: http
+  seq: 108
+}
+
+post {
+  url: {{baseUrl}}/api/v2/trips/driver-due
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "tripIds": [{{plutusTripFinanceActualsTripId}}, {{plutusTripFinanceTripId}}]
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+  res.body.data.trips.length: eq 2
+  res.body.data.trips[0].fuelCalculationType: eq ON_ACTUALS
+}
+
+tests {
+  test("each row adds up and the total is the sum", function () {
+    const t = res.body.data.trips;
+    t.forEach(function (r) {
+      expect(r).to.have.all.keys("tripId", "fuelCalculationType", "budget", "paid", "due");
+      expect(r.due).to.be.closeTo(r.budget - r.paid, 0.01);
+    });
+    const tot = res.body.data.total;
+    expect(tot.budget).to.be.closeTo(t[0].budget + t[1].budget, 0.01);
+    expect(tot.paid).to.be.closeTo(t[0].paid + t[1].paid, 0.01);
+    expect(tot.due).to.be.closeTo(t[0].due + t[1].due, 0.01);
+  });
+
+  test("the budget trip reads null (older trip) as FUEL_BUDGET", function () { expect([null, "FUEL_BUDGET"]).to.include(res.body.data.trips[1].fuelCalculationType); });
+}
+
+docs {
+  F3: `{trips: [{tripId, fuelCalculationType, budget, paid, due}], total: {budget, paid, due}}`, each trip under its own fuel type (ON_ACTUALS leaves fuel and FASTag
+  out of both budget and paid); total.due is what a settlement settles. 1 to 100 ids, owner party only. Read only: no settlement is run (that is a PAYOUT).
+}

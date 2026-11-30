@@ -1,7 +1,7 @@
 meta {
   name: Download the v2 market trips report (XLSX)
   type: http
-  seq: 79
+  seq: 117
 }
 
 post {
@@ -39,7 +39,7 @@ tests {
 
 docs {
   `POST /api/v2/trips/market-report/download`: the v1 market trips report with Hire Paid, Hire Balance and Hire
-    Payment Status appended, plus the hirer's unloading columns (BQ-1: Unloading Qty/Unit/Rate, Unloaded At, Shortage Qty/%, Loss in Freight, P&L Basis, P&L); 50 columns, counted from the header row of the downloaded file. hirePaymentStatus (PENDING, PARTIALLY_PAID, PAID, NO_HIRE_COST) is optional and keeps
+    Payment Status appended, plus the hirer's unloading columns (BQ-1) and its detention columns (BD-1): 54 columns, counted from the header row of the downloaded file. hirePaymentStatus (PENDING, PARTIALLY_PAID, PAID, NO_HIRE_COST) is optional and keeps
     only those trips; REPORT_NO_DATA (JSON error) when none. Run after the hire steps, the market trip is
     NO_HIRE_COST and so is in this range.
 }

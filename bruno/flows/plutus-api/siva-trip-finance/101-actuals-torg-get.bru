@@ -1,0 +1,29 @@
+meta {
+  name: Fuel on Actuals: remember the company's setting
+  type: http
+  seq: 101
+}
+
+get {
+  url: {{baseUrl}}/api/v2/torgs/fuel-calculation
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+script:post-response {
+  bru.setVar("plutusTripFinanceActualsTorgOriginal", JSON.stringify(res.body.data.fuelCalculationType));
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+}
+
+docs {
+  Only trips created AFTER the setting change freeze the new type, so the flow sets the company to ON_ACTUALS, creates a trip, and puts the setting back.
+}

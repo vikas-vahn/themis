@@ -1,0 +1,32 @@
+meta {
+  name: GET /api/trips/v2/{id} on a FUEL_BUDGET trip: driverAmountDue, no fuelActuals
+  type: http
+  seq: 107
+}
+
+get {
+  url: {{baseUrl}}/api/trips/v2/{{plutusTripFinanceTripId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+}
+
+tests {
+  test("driverAmountDue but no fuelActuals", function () {
+    expect(res.body.data.driverAmountDue).to.have.all.keys("budget", "paid", "due");
+    expect(res.body.data).to.not.have.property("fuelActuals");
+  });
+}
+
+docs {
+  fuelActuals is only for ON_ACTUALS trips.
+}

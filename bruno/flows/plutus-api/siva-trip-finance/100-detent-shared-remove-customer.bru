@@ -1,0 +1,37 @@
+meta {
+  name: removeTypes DETENTION_CUSTOMER: nothing left (restores the trip)
+  type: http
+  seq: 100
+}
+
+put {
+  url: {{baseUrl}}/api/market-trips/{{plutusTripFinanceMarketRequestId}}/payments?includeDetention=true
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "payments": [],
+    "removeTypes": ["DETENTION_CUSTOMER"]
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+  res.body.data.length: eq 0
+}
+
+docs {
+  The shared trip has no payment rows again.
+}

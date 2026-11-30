@@ -1,0 +1,32 @@
+meta {
+  name: Hire payments: ownerDetention is in the balance
+  type: http
+  seq: 78
+}
+
+get {
+  url: {{baseUrl}}/api/v2/trips/{{plutusTripFinanceLockTripId}}/hire-payments
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+  res.body.data.ownerDetention: eq 1200
+  res.body.data.settled: eq false
+  res.body.data.hirePaid: eq 4500
+}
+
+tests {
+  test("balance = hire cost + owner detention - deductions - hire paid", function () { expect(res.body.data.balance).to.equal(5000 + 1200 - 600 - 4500); });
+}
+
+docs {
+  BD-1: `ownerDetention` is owed to the truck owner on top of the hire, so it raises the balance. 5000 + 1200 - (500 + 100) - 4500 = 1100. The display flag `settled` (balance zero or less with a settling payment) turns false again because the balance reopened; the money lock (`hire-lock`, and the HIRE_SETTLED refusals below) is sticky and stays on.
+}

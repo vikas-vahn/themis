@@ -1,0 +1,38 @@
+meta {
+  name: driver-due with 101 ids: 400
+  type: http
+  seq: 112
+}
+
+post {
+  url: {{baseUrl}}/api/v2/trips/driver-due
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "tripIds": {{plutusTripFinanceManyTripIds}}
+  }
+}
+
+script:pre-request {
+  bru.setVar("plutusTripFinanceManyTripIds", JSON.stringify(new Array(101).fill(bru.getEnvVar("plutusTripFinanceTripId") * 1)));
+}
+
+assert {
+  res.body.statusCode: eq 400
+  res.body.success: eq false
+}
+
+docs {
+  At most 100 ids.
+}

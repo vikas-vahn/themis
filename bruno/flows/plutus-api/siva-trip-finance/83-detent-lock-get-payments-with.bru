@@ -1,0 +1,31 @@
+meta {
+  name: GET payments with includeDetention=true (hirer)
+  type: http
+  seq: 83
+}
+
+get {
+  url: {{baseUrl}}/api/market-trips/{{plutusTripFinanceLockRequestId}}/payments?includeDetention=true
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+}
+
+tests {
+  test("rows: ADVANCE_GIVEN, DRIVER_PAYMENT, DETENTION_CUSTOMER, DETENTION_OWNER", function () {
+    expect(res.body.data.map(function (p) { return p.type; }).sort()).to.deep.equal(["ADVANCE_GIVEN", "DETENTION_CUSTOMER", "DETENTION_OWNER", "DRIVER_PAYMENT"]);
+  });
+}
+
+docs {
+  The hirer reads all four rows.
+}

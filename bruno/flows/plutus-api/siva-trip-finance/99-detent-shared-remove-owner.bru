@@ -1,0 +1,42 @@
+meta {
+  name: removeTypes DETENTION_OWNER: only the owner side goes
+  type: http
+  seq: 99
+}
+
+put {
+  url: {{baseUrl}}/api/market-trips/{{plutusTripFinanceMarketRequestId}}/payments?includeDetention=true
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "payments": [],
+    "removeTypes": ["DETENTION_OWNER"]
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+}
+
+tests {
+  test("rows: DETENTION_CUSTOMER", function () {
+    expect(res.body.data.map(function (p) { return p.type; }).sort()).to.deep.equal(["DETENTION_CUSTOMER"]);
+  });
+}
+
+docs {
+  The customer side stays.
+}

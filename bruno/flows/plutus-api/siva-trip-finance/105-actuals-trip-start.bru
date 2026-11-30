@@ -1,0 +1,33 @@
+meta {
+  name: Fuel on Actuals: start the trip (RUNNING)
+  type: http
+  seq: 105
+}
+
+put {
+  url: {{baseUrl}}/api/trips/{{plutusTripFinanceActualsTripId}}/truck-status?status=RUNNING
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {}
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+}
+
+docs {
+  Owner-managed trip, started by its owner.
+}

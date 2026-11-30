@@ -1,0 +1,72 @@
+meta {
+  name: Detention on a settled trip: a new customer detention side is accepted
+  type: http
+  seq: 76
+}
+
+put {
+  url: {{baseUrl}}/api/market-trips/{{plutusTripFinanceLockRequestId}}/payments?includeDetention=true
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "payments": [
+      {
+        "type": "ADVANCE_GIVEN",
+        "amount": 500,
+        "paymentMode": "CASH",
+        "paidOn": {{plutusTripFinanceLockPaidOnMs}}
+      },
+      {
+        "type": "DRIVER_PAYMENT",
+        "amount": 100,
+        "paymentMode": "CASH",
+        "paidOn": {{plutusTripFinanceLockPaidOnMs}}
+      },
+      {
+        "type": "DETENTION_CUSTOMER",
+        "quantity": 2,
+        "pricePerUnit": 1000,
+        "amount": 2000,
+        "note": "waited at the gate"
+      }
+    ]
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+}
+
+tests {
+  test("rows: ADVANCE_GIVEN, DRIVER_PAYMENT, DETENTION_CUSTOMER", function () {
+    expect(res.body.data.map(function (p) { return p.type; }).sort()).to.deep.equal(["ADVANCE_GIVEN", "DETENTION_CUSTOMER", "DRIVER_PAYMENT"]);
+  });
+
+  test("customer detention is days x rate", function () {
+    const c = res.body.data.find(function (p) { return p.type === "DETENTION_CUSTOMER"; });
+    expect(c.amount).to.equal(2000);
+    expect(c.quantity).to.equal(2);
+    expect(c.pricePerUnit).to.equal(1000);
+    expect(c.note).to.equal("waited at the gate");
+  });
+}
+
+docs {
+  BD-1: `DETENTION_CUSTOMER` (what the hirer's customer pays for waiting) and `DETENTION_OWNER` (what the hirer owes the truck owner) ride in the same
+  `PUT /api/market-trips/{requestId}/payments` set. quantity = days, pricePerUnit = rate per day, amount = days x rate (2 decimals), note up to 500
+  characters. Detention is returned only with `?includeDetention=true`. On a locked trip a side that is not stored yet is accepted; the advance and
+  driver payment of step 67 are sent back unchanged.
+}

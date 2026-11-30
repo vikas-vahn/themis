@@ -1,0 +1,36 @@
+meta {
+  name: Fuel on Actuals: set the company to ON_ACTUALS
+  type: http
+  seq: 102
+}
+
+put {
+  url: {{baseUrl}}/api/v2/torgs/fuel-calculation
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "fuelCalculationType": "ON_ACTUALS"
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+  res.body.data.effective: eq ON_ACTUALS
+}
+
+docs {
+  Restored by step 104. A run that stops between 102 and 104 leaves the company on ON_ACTUALS: PUT null.
+}

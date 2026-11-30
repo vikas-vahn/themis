@@ -1,7 +1,7 @@
 meta {
   name: Download the v2 trips report (XLSX)
   type: http
-  seq: 78
+  seq: 116
 }
 
 post {
@@ -41,7 +41,7 @@ tests {
 
 docs {
   `POST /api/v2/trips/report/download`: the v1 trips report with Loading Qty/Unit/Rate, Unloading Qty/Unit/Rate,
-    Unloaded At, Shortage Qty/%, Loss in Freight, Actual Freight Revenue, P&L Basis, P&L Cost (round 1) and P&L appended (48 columns on staging-perf, which has an extra Reefer column; checked by reading the header row of the downloaded file). The body is
+    Unloaded At, Shortage Qty/%, Loss in Freight, Actual Freight Revenue, P&L Basis, P&L Cost (round 1) and P&L appended (48 columns on staging-perf, which has an extra Reefer column; counted from the header row of the downloaded file). The body is
     the v1 body: documentFormat and deliveryType are required (DOWNLOAD returns the file). REPORT_NO_DATA comes back
     as a JSON error when the range has no trips. TRUCK_MANAGER and OPERATOR get the new money cells blank.
 }

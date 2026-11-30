@@ -1,0 +1,61 @@
+meta {
+  name: Detention on a settled trip: change a saved side: 409 HIRE_SETTLED
+  type: http
+  seq: 85
+}
+
+put {
+  url: {{baseUrl}}/api/market-trips/{{plutusTripFinanceLockRequestId}}/payments?includeDetention=true
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "payments": [
+      {
+        "type": "ADVANCE_GIVEN",
+        "amount": 500,
+        "paymentMode": "CASH",
+        "paidOn": {{plutusTripFinanceLockPaidOnMs}}
+      },
+      {
+        "type": "DRIVER_PAYMENT",
+        "amount": 100,
+        "paymentMode": "CASH",
+        "paidOn": {{plutusTripFinanceLockPaidOnMs}}
+      },
+      {
+        "type": "DETENTION_CUSTOMER",
+        "quantity": 3,
+        "pricePerUnit": 1000,
+        "amount": 3000,
+        "note": "waited at the gate"
+      },
+      {
+        "type": "DETENTION_OWNER",
+        "quantity": 3,
+        "pricePerUnit": 400
+      }
+    ]
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 409
+  res.body.success: eq false
+  res.body.data.errorCode: eq HIRE_SETTLED
+}
+
+docs {
+  Customer detention changed to 3 days: refused once the hire is settled.
+}

@@ -1,0 +1,35 @@
+meta {
+  name: removeTypes naming a non-detention type: 400
+  type: http
+  seq: 97
+}
+
+put {
+  url: {{baseUrl}}/api/market-trips/{{plutusTripFinanceMarketRequestId}}/payments
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "payments": [],
+    "removeTypes": ["ADVANCE_GIVEN"]
+  }
+}
+
+assert {
+  res.body.statusCode: eq 400
+  res.body.success: eq false
+}
+
+docs {
+  Only detention is removed by type.
+}

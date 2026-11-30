@@ -1,0 +1,34 @@
+meta {
+  name: driver-due on a trip you only hired: 403
+  type: http
+  seq: 109
+}
+
+post {
+  url: {{baseUrl}}/api/v2/trips/driver-due
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "tripIds": [{{plutusTripFinanceMarketTripId}}]
+  }
+}
+
+assert {
+  res.body.statusCode: eq 403
+  res.body.success: eq false
+}
+
+docs {
+  Only the trip's owner can see what its driver is due; the hirer of a market trip is refused.
+}

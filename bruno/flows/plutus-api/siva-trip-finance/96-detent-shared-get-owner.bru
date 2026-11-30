@@ -1,0 +1,31 @@
+meta {
+  name: Truck owner reads the shared trip's payments with the flag: no detention
+  type: http
+  seq: 96
+}
+
+get {
+  url: {{baseUrl}}/api/market-trips/{{plutusTripFinanceMarketRequestId}}/payments?includeDetention=true
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceTruckOwnerToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+}
+
+tests {
+  test("no detention rows for the truck owner", function () {
+    expect(res.body.data.filter(function (p) { return p.type.indexOf("DETENTION") === 0; }).length).to.equal(0);
+  });
+}
+
+docs {
+  Never returned to the truck owner.
+}

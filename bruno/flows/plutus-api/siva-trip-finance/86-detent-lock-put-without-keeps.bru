@@ -1,0 +1,54 @@
+meta {
+  name: A PUT without detention rows keeps the stored detention
+  type: http
+  seq: 86
+}
+
+put {
+  url: {{baseUrl}}/api/market-trips/{{plutusTripFinanceLockRequestId}}/payments?includeDetention=true
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "payments": [
+      {
+        "type": "ADVANCE_GIVEN",
+        "amount": 500,
+        "paymentMode": "CASH",
+        "paidOn": {{plutusTripFinanceLockPaidOnMs}}
+      },
+      {
+        "type": "DRIVER_PAYMENT",
+        "amount": 100,
+        "paymentMode": "CASH",
+        "paidOn": {{plutusTripFinanceLockPaidOnMs}}
+      }
+    ]
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+}
+
+tests {
+  test("rows: ADVANCE_GIVEN, DRIVER_PAYMENT, DETENTION_CUSTOMER, DETENTION_OWNER", function () {
+    expect(res.body.data.map(function (p) { return p.type; }).sort()).to.deep.equal(["ADVANCE_GIVEN", "DETENTION_CUSTOMER", "DETENTION_OWNER", "DRIVER_PAYMENT"]);
+  });
+}
+
+docs {
+  An app that predates detention sends advance, driver payment and fuel only; the stored detention rows stay.
+}

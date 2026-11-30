@@ -1,0 +1,64 @@
+meta {
+  name: Detention with a paymentMode: 400
+  type: http
+  seq: 88
+}
+
+put {
+  url: {{baseUrl}}/api/market-trips/{{plutusTripFinanceLockRequestId}}/payments
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "payments": [
+      {
+        "type": "ADVANCE_GIVEN",
+        "amount": 500,
+        "paymentMode": "CASH",
+        "paidOn": {{plutusTripFinanceLockPaidOnMs}}
+      },
+      {
+        "type": "DRIVER_PAYMENT",
+        "amount": 100,
+        "paymentMode": "CASH",
+        "paidOn": {{plutusTripFinanceLockPaidOnMs}}
+      },
+      {
+        "type": "DETENTION_CUSTOMER",
+        "quantity": 2,
+        "pricePerUnit": 1000,
+        "amount": 2000,
+        "note": "waited at the gate"
+      },
+      {
+        "type": "DETENTION_OWNER",
+        "quantity": 3,
+        "pricePerUnit": 400,
+        "paymentMode": "CASH"
+      }
+    ]
+  }
+}
+
+assert {
+  res.body.statusCode: eq 400
+  res.body.success: eq false
+}
+
+tests {
+  test("names the field", function () { expect(res.body.message).to.contain("paymentMode must be empty for DETENTION_OWNER"); });
+}
+
+docs {
+  paymentMode, paidOn and bunk must be empty on a detention row.
+}

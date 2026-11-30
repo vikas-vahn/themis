@@ -1,0 +1,29 @@
+meta {
+  name: GET /api/trips/v2/{id} (truck owner): no detention
+  type: http
+  seq: 81
+}
+
+get {
+  url: {{baseUrl}}/api/trips/v2/{{plutusTripFinanceLockTripId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceTruckOwnerToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+}
+
+tests {
+  test("the truck owner never sees detention", function () { expect(res.body.data).to.not.have.property("detention"); });
+}
+
+docs {
+  Detention is the hirer's own record; the truck owner's view of the trip has no `detention` key.
+}

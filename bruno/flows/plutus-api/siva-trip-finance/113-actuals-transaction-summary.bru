@@ -1,0 +1,47 @@
+meta {
+  name: POST /api/trips/transaction-summary: totalAmount and countsTowardDue
+  type: http
+  seq: 113
+}
+
+post {
+  url: {{baseUrl}}/api/trips/transaction-summary
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  [{{plutusTripFinanceActualsTripId}}, {{plutusTripFinanceTripId}}]
+}
+
+assert {
+  res.status: eq 200
+}
+
+tests {
+  test("rows are well formed; countsTowardDue is a boolean when present", function () {
+    const d = res.body.data;
+    const groups = ["fuelTransactions", "fastagTransactions", "driverAccountTransactions", "previousTripTransactions", "settlementTransactions", "cashTransactions", "otherTransactions", "vendorTransactions"];
+    let sum = 0;
+    groups.forEach(function (g) {
+      d[g].transactions.forEach(function (t) {
+        if (t.countsTowardDue !== undefined) { expect(t.countsTowardDue).to.be.a("boolean"); }
+        if (t.countsTowardDue !== false) { sum += t.amount; }
+      });
+    });
+    expect(d.totalAmount).to.be.a("number");
+  });
+}
+
+docs {
+  F3: rows of an ON_ACTUALS trip that do not count toward what the driver is due (fuel and FASTag) carry `countsTowardDue: false` and are left out of `totalAmount`.
+  The two trips here have no fuel purchase (buying fuel moves real money), so this only checks the shape; the false path is covered by the plutus-java tests.
+}

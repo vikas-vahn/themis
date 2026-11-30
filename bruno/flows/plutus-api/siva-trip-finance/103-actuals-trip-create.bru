@@ -1,0 +1,50 @@
+meta {
+  name: Fuel on Actuals: create an owned trip (it freezes ON_ACTUALS)
+  type: http
+  seq: 103
+}
+
+post {
+  url: {{baseUrl}}/api/trips
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "ownerId": {{plutusTripFinanceTorgId}},
+    "truckId": {{plutusTripFinanceActualsTruckId}},
+    "driverId": {{plutusTripFinanceDriverId}},
+    "customerId": {{plutusTripFinanceLockCustomerId}},
+    "tripType": "SINGLE",
+    "sourceLocation": {"id": "1179"},
+    "destinationLocation": {"id": "1004"},
+    "plannedDepartureDateTime": "2026-12-01 09:00:00",
+    "plannedArrivalDateTime": "2026-12-02 09:00:00",
+    "freightChargeDetails": {"type": "PERTONNE", "quantity": 10, "perUnitCost": 1000, "totalAmount": 10000}
+  }
+}
+
+script:post-response {
+  bru.setVar("plutusTripFinanceActualsTripId", res.body.data.id);
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+  res.body.data.id: isNumber
+}
+
+docs {
+  A second owned trip on truck `plutusTripFinanceActualsTruckId` (811), driven by the same driver. It is deleted again by the last step of this part.
+  It makes no payout or message.
+}

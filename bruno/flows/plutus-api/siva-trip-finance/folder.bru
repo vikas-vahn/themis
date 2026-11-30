@@ -7,7 +7,7 @@ docs {
 
   The per-trip finance endpoints under `/api/v2/trips`, `/api/v2/trucks`, `/api/v2/torgs` and `/api/v2/drivers`, as the torg
   owner (TORG_ADMIN), a truck manager (TRUCK_MANAGER) of torg 315 and the admin of a truck owner company (torg 141) on
-  staging. OTP is `776677`. Run requests 1-79 in order (`--env staging`). Errors come as HTTP 200 with `success: false`, the
+  staging. OTP is `776677`. Run requests 1-117 in order (`--env staging`). Errors come as HTTP 200 with `success: false`, the
   real status in `statusCode` and the code in `data.errorCode`, so the asserts are on the body.
 
   - 1-3: log in as the owner, the manager and the truck owner company's admin. Tokens are runtime vars
@@ -29,13 +29,23 @@ docs {
   - 38-47: hire payments on the SHARED market trip `plutusTripFinanceMarketTripId`, which must stay unlocked: give it a
     hire cost of 5000, record a partial payment of 2000, its hire lock (not settled), lowering the hire cost below the
     payment is refused with `HIRE_BALANCE_NEGATIVE`, list by status, revert the partial, remove the hire cost again.
-  - 48-77: the settle / lock path on a THROWAWAY market trip the flow makes for itself (hirer request, the truck owner
+  - 48-75: the settle / lock path on a THROWAWAY market trip the flow makes for itself (hirer request, the truck owner
     approves and starts it): hirer financials and P&L basis (BQ-1), a v1 advance, a partial payment, the settle, the hire lock
     (and the truck owner's 403), every refusal once locked (`HIRE_ALREADY_PAID`, `HIRE_SETTLED` on reverts, the v1 hire cost,
     a stored payment, the unloading change/clear and the P&L basis), what is still allowed (a new payment type, the first
     unloading, an unchanged echo), the `settled` flag and `recordedByName` in the lists, and the hire fields on the
-    `GET /api/v2/trips` rows. The last two steps cancel the throwaway trip so its truck is free for the next run.
-  - 78-79: the v2 trips and market trips reports (XLSX).
+    `GET /api/v2/trips` rows.   - 76-91: detention (BD-1) on the settled throwaway trip: a new side is accepted, changing a saved one or removing one is
+    `HIRE_SETTLED`, a PUT without detention keeps it, reads return it only with `?includeDetention=true` and never to the
+    truck owner, `ownerDetention` raises the hire balance, the hirer's P&L, trip detail `detention` and `atorgProfit` include
+    it, and bad rows (paymentMode, paidOn, a wrong amount) are 400.
+  - 92-93: cancel the throwaway trip (it frees the lock truck for the next run).
+  - 94-100: detention on the shared (unlocked) market trip's request: store, keep, removeTypes (and its two 400s), then
+    removed again.
+  - 101-115: Fuel on Actuals F3/F4: the company is set to ON_ACTUALS only long enough to create a trip that freezes it
+    (then put back), the trip's `driverAmountDue` and `fuelActuals`, `POST /api/v2/trips/driver-due` (and its refusals),
+    the transaction summary and the driver payment summary fuel lines; the test trip is deleted at the end. No settlement
+    is run (a settlement is a PAYOUT).
+  - 116-117: the v2 trips and market trips reports (XLSX).
 
   IMPORTANT: a hire that is settled is locked for good (HIRE_SETTLED on any change of the hire cost, revenue, stored
   payments or a revert), and nothing can undo it. Never settle the shared market trip. All hire payments are records only:
@@ -44,12 +54,12 @@ docs {
   Test data: owned trip `plutusTripFinanceTripId` (an IN_PROGRESS SINGLE trip on truck `plutusTripFinanceTruckId`, which the
   manager manages, driven by `plutusTripFinanceDriverId`), market trip `plutusTripFinanceMarketTripId` (hired by torg 315),
   truck `plutusTripFinanceUnsetSalaryTruckId` (a torg 315 truck that never had a salary set), and the throwaway trip's
-  `plutusTripFinanceTruckOwnerPhone` / `plutusTripFinanceLockTruckRegistration` / `plutusTripFinanceLockCustomerId`. If the
+  `plutusTripFinanceTruckOwnerPhone` / `plutusTripFinanceLockTruckRegistration` / `plutusTripFinanceLockCustomerId`, request `plutusTripFinanceMarketRequestId` (the shared trip's), and truck `plutusTripFinanceActualsTruckId` (the ON_ACTUALS test trip). If the
   owned trip is ever finished or cancelled, create another with `POST /api/trips` on the same truck and start it with
   `PUT /api/trips/{id}/truck-status?status=RUNNING`, and point the var at it. The flow restores what it changes, except the
   audit fields of the truck's expense settings. Every run leaves one more CANCELLED, settled market trip on the lock truck.
   A run that stops midway can leave: the shared market trip with a hire cost or live hire payments (revert the payments and
-  run step 45), the company or driver fuel setting changed (PUT null), or the throwaway trip open (cancel it: DELETE
+  run step 45), the company or driver fuel setting changed (PUT null), or the ON_ACTUALS test trip left (DELETE it) or detention left on the shared trip (steps 99-100 by hand), the throwaway trip open (cancel it: DELETE
   `/api/trips/{id}` as the hirer, then PUT `/api/trips/{id}/action-requests/{actionRequestId}/approve` as the truck owner).
 
   For single requests see `bruno/collections/plutus-api/trip-finance/`.

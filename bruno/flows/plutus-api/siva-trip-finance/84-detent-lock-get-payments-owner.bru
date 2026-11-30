@@ -1,0 +1,31 @@
+meta {
+  name: GET payments with includeDetention=true (truck owner): detention never returned
+  type: http
+  seq: 84
+}
+
+get {
+  url: {{baseUrl}}/api/market-trips/{{plutusTripFinanceLockRequestId}}/payments?includeDetention=true
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceTruckOwnerToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+}
+
+tests {
+  test("rows: ADVANCE_GIVEN, DRIVER_PAYMENT", function () {
+    expect(res.body.data.map(function (p) { return p.type; }).sort()).to.deep.equal(["ADVANCE_GIVEN", "DRIVER_PAYMENT"]);
+  });
+}
+
+docs {
+  The truck owner reads the advance and driver payment (as before) but never the detention, whatever the flag says.
+}

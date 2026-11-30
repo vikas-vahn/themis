@@ -1,0 +1,37 @@
+meta {
+  name: driver-due on another company's trip: refused
+  type: http
+  seq: 110
+}
+
+post {
+  url: {{baseUrl}}/api/v2/trips/driver-due
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceTruckOwnerToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "tripIds": [{{plutusTripFinanceTripId}}]
+  }
+}
+
+assert {
+  res.body.success: eq false
+}
+
+tests {
+  test("403 or 404, nothing returned", function () { expect([403, 404]).to.include(res.body.statusCode); });
+}
+
+docs {
+  One unreadable trip refuses the whole call, so a total never looks complete when it is not.
+}

@@ -1,0 +1,31 @@
+meta {
+  name: GET payments without includeDetention: detention left out
+  type: http
+  seq: 82
+}
+
+get {
+  url: {{baseUrl}}/api/market-trips/{{plutusTripFinanceLockRequestId}}/payments
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+}
+
+tests {
+  test("rows: ADVANCE_GIVEN, DRIVER_PAYMENT", function () {
+    expect(res.body.data.map(function (p) { return p.type; }).sort()).to.deep.equal(["ADVANCE_GIVEN", "DRIVER_PAYMENT"]);
+  });
+}
+
+docs {
+  Reads return detention only when the hirer asks for it, so an app that predates detention is unchanged.
+}

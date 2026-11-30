@@ -1,0 +1,34 @@
+meta {
+  name: Hirer financials: P&L includes the detention
+  type: http
+  seq: 79
+}
+
+get {
+  url: {{baseUrl}}/api/v2/trips/{{plutusTripFinanceLockTripId}}/financials
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+script:post-response {
+  bru.setVar("plutusTripFinanceLockPnlAmount", res.body.data.pnl.amount);
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+  res.body.data.party: eq HIRER
+  res.body.data.pnl.expenses: eq 6200
+  res.body.data.pnl.revenue: eq 16250
+  res.body.data.pnl.amount: eq 10050
+}
+
+docs {
+  P&L revenue = the revenue basis (here the unloading, 9.5 t x 1500 = 14250) + the customer detention 2000; expenses = the hire cost + the owner
+  detention (5000 + 1200). The advance, driver payment and fuel come off the balance, not the P&L.
+}

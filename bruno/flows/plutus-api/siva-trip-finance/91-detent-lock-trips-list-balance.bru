@@ -1,0 +1,35 @@
+meta {
+  name: GET /api/v2/trips: hireBalance includes the owner detention
+  type: http
+  seq: 91
+}
+
+get {
+  url: {{baseUrl}}/api/v2/trips?skip=0&take=50
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+}
+
+tests {
+  test("the market row balance is 1100 (owner detention reopened it), status PARTIALLY_PAID, settled flag false", function () {
+    const row = res.body.data.data.find(function (r) { return r.id === bru.getVar("plutusTripFinanceLockTripId") * 1; });
+    expect(row, "throwaway trip in the first 50 rows").to.not.equal(undefined);
+    expect(row.hireBalance).to.equal(1100);
+    expect(row.settled).to.equal(false);
+    expect(row.hirePaymentStatus).to.equal("PARTIALLY_PAID");
+  });
+}
+
+docs {
+  The list uses the same SQL as the hire-payments endpoint, so the balance moves with the owner detention.
+}

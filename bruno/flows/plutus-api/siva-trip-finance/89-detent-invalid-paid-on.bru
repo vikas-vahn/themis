@@ -1,0 +1,57 @@
+meta {
+  name: Detention with paidOn: 400
+  type: http
+  seq: 89
+}
+
+put {
+  url: {{baseUrl}}/api/market-trips/{{plutusTripFinanceLockRequestId}}/payments
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "payments": [
+      {
+        "type": "ADVANCE_GIVEN",
+        "amount": 500,
+        "paymentMode": "CASH",
+        "paidOn": {{plutusTripFinanceLockPaidOnMs}}
+      },
+      {
+        "type": "DRIVER_PAYMENT",
+        "amount": 100,
+        "paymentMode": "CASH",
+        "paidOn": {{plutusTripFinanceLockPaidOnMs}}
+      },
+      {
+        "type": "DETENTION_CUSTOMER",
+        "quantity": 2,
+        "pricePerUnit": 1000,
+        "paidOn": {{plutusTripFinanceLockPaidOnMs}}
+      }
+    ]
+  }
+}
+
+assert {
+  res.body.statusCode: eq 400
+  res.body.success: eq false
+}
+
+tests {
+  test("names the field", function () { expect(res.body.message).to.contain("paidOn must be empty for DETENTION_CUSTOMER"); });
+}
+
+docs {
+  See step 88.
+}

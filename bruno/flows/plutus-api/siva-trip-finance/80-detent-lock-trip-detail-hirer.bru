@@ -1,0 +1,40 @@
+meta {
+  name: GET /api/trips/v2/{id} (hirer): detention and a detention-aware atorgProfit
+  type: http
+  seq: 80
+}
+
+get {
+  url: {{baseUrl}}/api/trips/v2/{{plutusTripFinanceLockTripId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceOwnerToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+  res.body.data.detention.customer.days: eq 2
+  res.body.data.detention.customer.ratePerDay: eq 1000
+  res.body.data.detention.customer.amount: eq 2000
+  res.body.data.detention.customer.note: eq waited at the gate
+  res.body.data.detention.owner.days: eq 3
+  res.body.data.detention.owner.ratePerDay: eq 400
+  res.body.data.detention.owner.amount: eq 1200
+}
+
+tests {
+  test("atorgProfit = freight 15000 + customer detention 2000 - hire cost 5000 - owner detention 1200", function () {
+    expect(res.body.data.atorgProfit).to.equal(10800);
+    expect(res.body.data.atorgLoss).to.equal(0);
+  });
+}
+
+docs {
+  `detention {customer, owner}` for the company that hired the truck only (each side `{days, ratePerDay, amount, note}`); absent when none is recorded.
+  atorgProfit/atorgLoss are folded with it (freight + customer detention - hire cost - owner detention). Note: it stays on the freight basis (15000) while the financials P&L of step 79 follows the unloading basis (14250), hence 10800 vs 10050.
+}
