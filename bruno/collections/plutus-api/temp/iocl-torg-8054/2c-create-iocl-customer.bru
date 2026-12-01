@@ -1,0 +1,55 @@
+meta {
+  name: 2c - POST /api/fuel-cards/create-customer (IOCL account for PAN 8747)
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/fuel-cards/create-customer
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  {
+    "provider": "IOCL",
+    "torg": { "id": 8054 },
+    "user": { "id": 26867 },
+    "panCard": { "id": 8747 },
+    "aadhaar": {
+      "id": 7459,
+      "torgId": 8054,
+      "status": "VERIFIED",
+      "dateOfBirth": "{{aadhaarDob}}",
+      "address": {{aadhaarAddressJson}}
+    },
+    "vehicleNumber": "",
+    "year": "",
+    "make": "",
+    "vehicleType": ""
+  }
+}
+
+docs {
+  `FuelCardResource.createFuelCompanyCustomer` (plutus-java `operations/controller/FuelCardResource.java:898`), VAHN_ADMIN.
+  Real external write: creates the IOCL XtraPower customer for PAN 8747 and saves it in fuel_company_customers.
+  Run 2b first (it fills `aadhaarDob` and `aadhaarAddressJson`).
+
+  Why this exists (prod logs 2026-12-01 08:48 IST): after 2a, the card job got past the form upload
+  (UploadedFormId 921065) but IOCL CreateCustomer answered "Invalid request". Our payload had Address1 = ""
+  because Aadhaar 7459's `house` is blank (the code only falls back to a default when `house` is null, not "").
+  Of the last 25 IOCL customers on prod, none had a blank house, while 9 had a blank email, so the email is not the cause.
+  The torg, user and PAN are reloaded from the DB by id; only the aadhaar is taken from this body and is NOT saved,
+  so Aadhaar 7459 itself is unchanged. The uploaded form is reused (Redis progress for torg 8054 / PAN 8747).
+
+  Expect HTTP 200 with the customer (externalCustomerId set). Then run step 2 again (attach 10077) to create the card.
+  If IOCL says the PAN or mobile already exists, stop: that is IOCL-side, not our data.
+}

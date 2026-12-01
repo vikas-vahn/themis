@@ -31,6 +31,7 @@ body:json {
 }
 
 docs {
+  DONE 2026-12-01 08:48 IST. It fixed the null-address crash; the next failure (blank Address1) is handled by 2b/2c.
   `AadhaarResource.verifyAadhaar` (plutus-java `onboarding/controller/AadhaarResource.java:326`), VAHN_ADMIN. No provider call.
   Why: on 2026-12-01 step 2 failed for truck 10077 with
   `Aadhaar.getAddressObject() is null` while generating the IOCL form (queue retried 5 times, then dead-lettered; no card of any provider was made).
