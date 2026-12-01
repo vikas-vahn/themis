@@ -1,0 +1,54 @@
+meta {
+  name: 2 - POST /api/trucks/bulk (14 trucks + drivers)
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/trucks/bulk?torgId=
+  body: json
+  auth: bearer
+}
+
+params:query {
+  torgId:
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  [
+    { "registrationNumber": "UK08CB7610", "driver": { "name": "RAJESH", "phone": "8433027789", "licenseNumber": "UP2520250017278", "dateOfBirth": "1995-06-02" } },
+    { "registrationNumber": "UK08CB7611", "driver": { "name": "SUBHASH BABU", "phone": "9675949360", "licenseNumber": "UP2520130021627", "dateOfBirth": "1988-07-02" } },
+    { "registrationNumber": "UK08CB7633", "driver": { "name": "KUNDAN", "phone": "9608701271", "licenseNumber": "BR3120160107531", "dateOfBirth": "1995-01-01" } },
+    { "registrationNumber": "UK08CB7634", "driver": { "name": "MANOJ", "phone": "8603123389", "licenseNumber": "BR2720240000374", "dateOfBirth": "1999-01-01" } },
+    { "registrationNumber": "UK08CB7635", "driver": { "name": "SANDEEP", "phone": "8102781438", "licenseNumber": "BR0620130014584", "dateOfBirth": "1989-01-01" } },
+    { "registrationNumber": "UK08CB7636", "driver": { "name": "DHARAMPAL", "phone": "6396939813", "licenseNumber": "UP2520160028175", "dateOfBirth": "1991-06-27" } },
+    { "registrationNumber": "UK08CB7637", "driver": { "name": "RANJESH", "phone": "8539959656", "licenseNumber": "BR0620200026345", "dateOfBirth": "1999-03-15" } },
+    { "registrationNumber": "UK08CB7638", "driver": { "name": "SUNIL", "phone": "6202721595", "licenseNumber": "BR0220090088515", "dateOfBirth": "1977-02-11" } },
+    { "registrationNumber": "UK08CB7751", "driver": { "name": "DHIRAJ", "phone": "9381501861", "licenseNumber": "BR0620220051187", "dateOfBirth": "2000-01-01" } },
+    { "registrationNumber": "UK08CB7753", "driver": { "name": "ANAND", "phone": "9118655893", "licenseNumber": "WB4120070354074", "dateOfBirth": "1987-01-01" } },
+    { "registrationNumber": "UK08CB7756", "driver": { "name": "RAJDEV", "phone": "7209369759", "licenseNumber": "AR0620190061153", "dateOfBirth": "1995-01-01" } },
+    { "registrationNumber": "UK08CB7757", "driver": { "name": "DHIRAJ", "phone": "8294321148", "licenseNumber": "BR0620190084635", "dateOfBirth": "2002-12-12" } },
+    { "registrationNumber": "UK08CB6101", "driver": { "name": "SACHIN", "phone": "7774898243", "licenseNumber": "UK0820220007406", "dateOfBirth": "1992-10-28" } },
+    { "registrationNumber": "UK08CB6102", "driver": { "name": "ASHOK", "phone": "7351456610", "licenseNumber": "UP2520100023593", "dateOfBirth": "1984-02-08" } }
+  ]
+}
+
+docs {
+  `TruckResource.bulkCreateTrucks` -> `TruckService.bulkCreateTrucks` (origin/main), called as VAHN_ADMIN, so torgId
+  from the query is used. Fill torgId first; empty fails every row with "torgId is required".
+  Each row is its own transaction; the response lists SUCCESS (with truckId) or FAILED (with the error) per registration.
+  Rows from the sheet, converted: phones from Excel numbers to 10 digits, licence numbers without the space
+  (the format most verified prod drivers use), dates of birth from dd.MM.yyyy to yyyy-MM-dd (row UK08CB7751's "1.01.2000" read as 2000-01-01).
+  Two drivers are both named DHIRAJ; they have different phones and licences.
+  Side effects: DL verification runs async for each driver (paid ULIP/Surepass calls), and the post-create
+  operations run the truck RC verification (paid RC providers) and card-state refresh. Safe to re-run only for rows that FAILED;
+  re-sending a SUCCESS row fails it as a duplicate registration.
+}

@@ -1,0 +1,26 @@
+meta {
+  name: 1 - GET /api/trucks/v2/admin (torg trucks, before)
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/trucks/v2/admin?ownerId=&take=50
+  body: none
+  auth: bearer
+}
+
+params:query {
+  ownerId:
+  take: 50
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+docs {
+  `TruckResource.getAllTrucksForAdminV2`, read only. Fill ownerId with the torg id first.
+  Expect: none of the 14 UK08CB registrations are listed. If any already are, drop those rows
+  from step 2, because a registration that already exists fails its row.
+}
