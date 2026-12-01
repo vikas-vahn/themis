@@ -1,0 +1,44 @@
+meta {
+  name: 2a - PUT /api/aadhaar/7459/verify (make it the torg's Aadhaar for IOCL)
+  type: http
+  seq: 2
+}
+
+put {
+  url: {{baseUrl}}/api/aadhaar/:id/verify?notes=Re-verified so IOCL customer creation uses this record (torg 8054, PAN 8747)
+  body: json
+  auth: bearer
+}
+
+params:query {
+  notes: Re-verified so IOCL customer creation uses this record (torg 8054, PAN 8747)
+}
+
+params:path {
+  id: 7459
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  {}
+}
+
+docs {
+  `AadhaarResource.verifyAadhaar` (plutus-java `onboarding/controller/AadhaarResource.java:326`), VAHN_ADMIN. No provider call.
+  Why: on 2026-12-01 step 2 failed for truck 10077 with
+  `Aadhaar.getAddressObject() is null` while generating the IOCL form (queue retried 5 times, then dead-lettered; no card of any provider was made).
+  IOCL customer creation reads one Aadhaar per torg, `AadhaarDAO.findByTorgId`, which takes the most recently UPDATED row.
+  For torg 8054 that was 7759 (PENDING, no address, no date of birth; 7758 is the same).
+  7459 is the VERIFIED one with date of birth and a full address (house, vtc, state, pincode).
+  Re-verifying it only bumps its updated_at (it is already VERIFIED), so findByTorgId returns 7459.
+  Note: 7459's name initials are A J (the torg admin), not MADHU DEVI; IOCL gets PAN 8747 plus this Aadhaar.
+  If 7758 or 7759 is edited later it becomes "latest" again, so run 2 right after this.
+  Then rerun step 2 (attach 10077 again; it re-queues the card job), wait a minute, run step 3.
+}

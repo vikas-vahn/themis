@@ -26,6 +26,7 @@ body:json {
 }
 
 docs {
+  2026-12-01: ran once (truck 10077 now on PAN 8747) but the IOCL job failed on the Aadhaar; run 2a, then run this again.
   `TruckResource.attachTrucksToPan` -> `TruckService.attachTrucksToPANCard` (plutus-java `common/controller/TruckResource.java:477`), VAHN_ADMIN.
   Moves truck 10077 (reg ending 6811, driver 20660) onto the new PAN. Expect `count: 1`.
   Side effect, real external write: it queues fuel card creation with no provider, which tries IOCL first.
