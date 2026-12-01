@@ -1,0 +1,47 @@
+meta {
+  name: Trucks status-counts - plannedTripTruckCount (VAHN_ADMIN)
+  type: http
+  seq: 209
+}
+
+post {
+  url: {{baseUrl}}/api/trucks/status-counts
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  {}
+}
+
+assert {
+  res.body.success: eq true
+  res.body.statusCode: eq 200
+  res.body.data.plannedTripTruckCount: isNumber
+}
+
+tests {
+  test("counts are consistent", function () {
+    const d = res.body.data;
+    expect(d.plannedTripTruckCount).to.be.at.least(0);
+    expect(d.plannedTripTruckCount).to.be.at.most(d.totalCount);
+    expect(d).to.have.property("statusCounts");
+  });
+}
+
+docs {
+  POST /api/trucks/status-counts (TruckResource.getTruckStatusCounts, TruckFilterRequest, response
+  TruckStatusCountResponse). Home Revamp (MBT-1193) added data.plannedTripTruckCount: the caller's trucks
+  with at least one live PLANNED trip, in the same scope as statusCounts (TRUCK_MANAGER own trucks,
+  OPERATOR their manager's, TORG_ADMIN/FUND_MANAGER/ACCOUNTANT the company's, VAHN_ADMIN all).
+  Errors come back as HTTP 200 with success false, so the asserts read the body.
+  Read-only despite POST. The generated twin in admin-static-token/common/truck is skipped by default.
+}

@@ -1,0 +1,39 @@
+meta {
+  name: Home revamp login (TRUCK_MANAGER)
+  type: http
+  seq: 12
+}
+
+post {
+  url: {{baseUrl}}/api/auth/verify-otp
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "phone": "{{plutusApiHomeRevampManagerPhone}}",
+    "otp": "{{plutusApiHomeRevampManagerOtp}}"
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.data.role: eq TRUCK_MANAGER
+}
+
+script:post-response {
+  // Runtime var, never written into environments/staging.bru.
+  bru.setVar("plutusApiHomeRevampManagerToken", res.body.data.accessToken);
+}
+
+docs {
+  Logs in the staging Truck Manager (ABC transport) after home-revamp-truck-manager-send-otp and keeps the
+  token in the runtime var plutusApiHomeRevampManagerToken (not on disk). Used by
+  trucks/status-counts-planned-trip-truck-count-manager.
+}

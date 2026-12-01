@@ -1,0 +1,30 @@
+meta {
+  name: Home revamp send OTP (TRUCK_MANAGER)
+  type: http
+  seq: 11
+}
+
+post {
+  url: {{baseUrl}}/api/auth/send-otp
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "phone": "{{plutusApiHomeRevampManagerPhone}}"
+  }
+}
+
+assert {
+  res.body.success: eq true
+}
+
+docs {
+  Sends the login OTP to the staging Truck Manager (ABC transport). On staging every OTP is fixed
+  (see home-revamp-truck-manager-login). Only an OTP goes out to that number.
+}
