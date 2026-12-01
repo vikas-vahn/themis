@@ -42,6 +42,6 @@ tests {
 }
 
 docs {
-  F3: rows of an ON_ACTUALS trip that do not count toward what the driver is due (fuel and FASTag) carry `countsTowardDue: false` and are left out of `totalAmount`.
+  F3: rows of an ON_ACTUALS trip that do not count toward what the driver is due (fuel and FASTag) carry `countsTowardDue: false`. `totalAmount` stays full (every visible row, PRD FR9); the due that leaves them out comes from `driverAmountDue` / POST /api/v2/trips/driver-due.
   The two trips here have no fuel purchase (buying fuel moves real money), so this only checks the shape; the false path is covered by the plutus-java tests.
 }
