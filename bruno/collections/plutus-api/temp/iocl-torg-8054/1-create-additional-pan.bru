@@ -33,6 +33,8 @@ body:json {
 }
 
 docs {
+  DONE 2026-12-01, do not rerun: Surepass returned full_name=null, so this call failed. The PAN was added via
+  POST /api/pan/without-verification and approved with PUT /api/pan/8747/verify (pan_card 8747, VERIFIED).
   `PANCardResource.createAdditionalPANCard` (plutus-java `onboarding/controller/PANCardResource.java:439`), VAHN_ADMIN.
   Adds the PAN to torg 8054 and verifies it with the PAN provider in the same call (a paid provider call).
   Expect HTTP 201 with `status: VERIFIED`. Errors are HTTP 400 with a plain-string message.

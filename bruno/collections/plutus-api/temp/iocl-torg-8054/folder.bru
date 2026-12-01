@@ -13,7 +13,10 @@ docs {
     skips the owner-name check for VERIFIED trucks, so they stay VERIFIED.
   - Drivers hold BPCL cards on their own phones; that does not block an IOCL card.
 
-  Run in order: 1, 2, wait about a minute, 3. If truck 10077 has an IOCL card, run 5 then 6.
+  Status 2026-12-01: step 1 is done. Surepass returned no name for the PAN, so it was added
+  without verification and approved by an admin: pan_card 8747, VERIFIED (VERIFIED_BY_ADMIN),
+  phone ending 4915. No IOCL customer and no IOCL card exist yet; all trucks are still on PAN 8351.
+  Next: 2, wait about a minute, 3. If truck 10077 has an IOCL card, run 5 then 6.
   If it has none, run 4 (the real error is in the plutus logs) and fix that before 5.
   Step 2 moves one truck only so the IOCL customer is created once; moving all 13 together
   would queue 13 card jobs that each try to create the same customer.
