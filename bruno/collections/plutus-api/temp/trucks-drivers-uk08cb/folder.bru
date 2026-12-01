@@ -1,5 +1,5 @@
 meta {
-  name: trucks-drivers-uk08cb (DRIVER INFO.xlsx)
+  name: trucks-drivers-uk08cb (torg 8417)
   seq: 21
 }
 
@@ -8,10 +8,9 @@ docs {
   Production state checked 2026-12-01: none of the 14 registration numbers, driver phones or licence
   numbers exist on prod, so every row should be created fresh.
 
-  The torg is not decided yet. The sheet came with the "Trucking Express Cargo" lead (LeadSquared
-  contact 31360, phone 9761111168), and no torg or user on prod uses that phone. Create the torg
-  first (the owner signs up in the app), then put its id in the torgId param of steps 1-3.
-  Step 2 with an empty torgId fails every row with "torgId is required" and writes nothing.
+  Torg 8417 "Nitish Relhan" (created 2026-12-01 12:16 UTC, admin phone ending 1168; this is the
+  "Trucking Express Cargo" lead, LeadSquared contact 31360). It had no trucks when checked.
+  UK08CB7752 and UK08CB7754 are on prod under torg 7926 (Aditya walia); they are not in the sheet.
 
   Order: 1 (expect no UK08CB trucks), 2, wait about a minute, 3.
   Use the prod environment with your own adminStaticToken; never commit the token.

@@ -1,11 +1,11 @@
 meta {
-  name: 2 - POST /api/trucks/bulk (14 trucks + drivers)
+  name: 2 - POST /api/trucks/bulk (14 trucks + drivers, torg 8417)
   type: http
   seq: 2
 }
 
 post {
-  url: {{baseUrl}}/api/trucks/bulk?torgId=
+  url: {{baseUrl}}/api/trucks/bulk?torgId=8417
   body: json
   auth: bearer
 }
@@ -43,7 +43,7 @@ body:json {
 
 docs {
   `TruckResource.bulkCreateTrucks` -> `TruckService.bulkCreateTrucks` (origin/main), called as VAHN_ADMIN, so torgId
-  from the query is used. Fill torgId first; empty fails every row with "torgId is required".
+  from the query is used. Torg 8417 (Nitish Relhan).
   Each row is its own transaction; the response lists SUCCESS (with truckId) or FAILED (with the error) per registration.
   Rows from the sheet, converted: phones from Excel numbers to 10 digits, licence numbers without the space
   (the format most verified prod drivers use), dates of birth from dd.MM.yyyy to yyyy-MM-dd (row UK08CB7751's "1.01.2000" read as 2000-01-01).

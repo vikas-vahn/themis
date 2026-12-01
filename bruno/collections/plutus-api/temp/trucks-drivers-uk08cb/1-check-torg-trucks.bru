@@ -1,11 +1,11 @@
 meta {
-  name: 1 - GET /api/trucks/v2/admin (torg trucks, before)
+  name: 1 - GET /api/trucks/v2/admin (torg 8417 trucks, before)
   type: http
   seq: 1
 }
 
 get {
-  url: {{baseUrl}}/api/trucks/v2/admin?ownerId=&take=50
+  url: {{baseUrl}}/api/trucks/v2/admin?ownerId=8417&take=50
   body: none
   auth: bearer
 }
@@ -20,7 +20,7 @@ auth:bearer {
 }
 
 docs {
-  `TruckResource.getAllTrucksForAdminV2`, read only. Fill ownerId with the torg id first.
+  `TruckResource.getAllTrucksForAdminV2`, read only. Torg 8417.
   Expect: none of the 14 UK08CB registrations are listed. If any already are, drop those rows
   from step 2, because a registration that already exists fails its row.
 }
