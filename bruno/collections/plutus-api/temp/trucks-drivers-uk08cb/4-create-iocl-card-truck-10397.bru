@@ -1,0 +1,52 @@
+meta {
+  name: 4 - POST /api/trucks/10397/fuel-card (IOCL, UK08CB7610)
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/trucks/:truckId/fuel-card?provider=IOCL
+  body: json
+  auth: bearer
+}
+
+params:query {
+  provider: IOCL
+}
+
+params:path {
+  truckId: 10397
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  {}
+}
+
+docs {
+  `TruckResource.createFuelCard` -> `FuelCardService.createFuelCardForTruckV2` (origin/main), VAHN_ADMIN.
+  Truck 10397 = UK08CB7610, torg 8417, PAN 8780, driver 21004 (RAJESH). The card goes on the driver's primary phone.
+
+  Why this is needed: the bulk import queued card creation at 12:32 UTC while the trucks' RC checks were
+  still running. IOCL is skipped for a truck that is not VERIFIED yet, so all 14 drivers got BPCL cards
+  (14598-14611) and no IOCL call was made. The trucks are VERIFIED now.
+
+  Real external write. The first IOCL card on PAN 8780 also creates the torg's IOCL customer
+  (none existed on 2026-12-01). It uses Aadhaar 7922 (VERIFIED, DigiLocker, house line filled), so the
+  blank Address1 that broke torg 8054 should not happen here.
+  - PAN 8780 is still PENDING (Surepass returned no name). The code does not check PAN status, but IOCL
+    validates the PAN itself; if it refuses, verify the PAN first and retry.
+  - The driver's BPCL card on the same phone does not block an IOCL card.
+  - Without `alternateMobileNumber` it clears the driver's alternate phone (the endpoint always overwrites it).
+  - Already has an ACTIVE IOCL card: HTTP 400 "Active fuel card already exists". Other errors are HTTP 500
+    `Failed to create fuel card`; the cause is in the plutus logs and audit_logs_external (provider FuelCard).
+  For more trucks, change truckId (10397-10410) and run once per truck, after this one succeeds,
+  so the IOCL customer is created only once.
+}
