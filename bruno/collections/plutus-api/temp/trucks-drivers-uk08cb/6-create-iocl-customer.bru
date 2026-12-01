@@ -1,0 +1,56 @@
+meta {
+  name: 6 - POST /api/fuel-cards/create-customer (IOCL account, torg 8417 / PAN 8780)
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/fuel-cards/create-customer
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  {
+    "provider": "IOCL",
+    "torg": { "id": 8417 },
+    "user": { "id": 27211 },
+    "panCard": { "id": 8780 },
+    "aadhaar": {
+      "id": 7922,
+      "torgId": 8417,
+      "status": "VERIFIED",
+      "dateOfBirth": "{{aadhaar8417Dob}}",
+      "address": {{aadhaar8417AddressJson}}
+    },
+    "vehicleNumber": "",
+    "year": "",
+    "make": "",
+    "vehicleType": ""
+  }
+}
+
+docs {
+  `FuelCardResource.createFuelCompanyCustomer` (plutus-java `operations/controller/FuelCardResource.java:898`, origin/main), VAHN_ADMIN.
+  Real external write: creates the IOCL XtraPower customer for PAN 8780 and saves it in fuel_company_customers.
+
+  BEFORE this: run the SQL that sets pan_card 8780.phone to 9759111168
+  (~/.claude/knowledge/manual-db/2026-12-01-torg8417-pan8780-iocl-phone.sql). The torg, user (27211, torg admin)
+  and PAN are reloaded from the DB by id, and IOCL's Mobile is pan_card.phone, so a phone in this body would be ignored.
+  The owner's number (ending 1168) was refused 141 times on 2026-12-01: "Mobile Number in permanent address is already exist."
+  Then run step 5 (fills the Aadhaar vars). The Aadhaar in this body is only used for the call and is not saved.
+
+  Expect HTTP 200 with the customer (externalCustomerId set). Then run step 4 for truck 10397: it finds this
+  customer by PAN and creates only the card (on driver RAJESH's phone).
+  If IOCL now says "PAN Number already exists against an IOCL-onboarded customer", the owner already has an IOCL
+  account on this PAN: stop; a new phone will not help.
+  A repeat after success returns the existing customer without calling IOCL.
+}

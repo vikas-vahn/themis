@@ -47,6 +47,7 @@ docs {
   - Without `alternateMobileNumber` it clears the driver's alternate phone (the endpoint always overwrites it).
   - Already has an ACTIVE IOCL card: HTTP 400 "Active fuel card already exists". Other errors are HTTP 500
     `Failed to create fuel card`; the cause is in the plutus logs and audit_logs_external (provider FuelCard).
+  Run 6 first (IOCL customer); this request alone failed with a 500 on 2026-12-01 because the customer could not be created.
   For more trucks, change truckId (10397-10410) and run once per truck, after this one succeeds,
   so the IOCL customer is created only once.
 }

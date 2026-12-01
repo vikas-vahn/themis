@@ -1,0 +1,36 @@
+meta {
+  name: 5 - GET /api/aadhaar/7922 (load DOB + address into vars)
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/aadhaar/:id
+  body: none
+  auth: bearer
+}
+
+params:path {
+  id: 7922
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+script:post-response {
+  // Keeps the Aadhaar data out of git: step 6 reads these runtime vars.
+  const a = (res.body && res.body.data) ? res.body.data : res.body;
+  const addr = Object.assign({}, a.address || {});
+  // IOCL answers "Invalid request" when Address1 (aadhaar `house`) is blank. 7922 has a house line; this is a guard.
+  if (!addr.house || !String(addr.house).trim()) {
+    addr.house = [addr.vtc, addr.dist].filter(v => v && String(v).trim()).join(", ");
+  }
+  bru.setVar("aadhaar8417Dob", a.dateOfBirth);
+  bru.setVar("aadhaar8417AddressJson", JSON.stringify(JSON.stringify(addr)));
+}
+
+docs {
+  Read only. Torg 8417's only Aadhaar (7922, VERIFIED via DigiLocker 2026-12-01, address filled except sub-district).
+  Loads its date of birth and address into runtime vars for step 6; the IOCL client reads only these two Aadhaar fields.
+}

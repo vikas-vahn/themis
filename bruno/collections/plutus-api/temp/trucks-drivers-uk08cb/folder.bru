@@ -12,6 +12,10 @@ docs {
   "Trucking Express Cargo" lead, LeadSquared contact 31360). It had no trucks when checked.
   UK08CB7752 and UK08CB7754 are on prod under torg 7926 (Aditya walia); they are not in the sheet.
 
-  Order: 1 (expect no UK08CB trucks), 2, wait about a minute, 3.
+  Order: 1 (expect no UK08CB trucks), 2, wait about a minute, 3. Done 2026-12-01: 14 trucks 10397-10410, all VERIFIED,
+  each driver got a BPCL card (IOCL was skipped while the RC checks were still running).
+  IOCL: the customer could not be created on the owner's phone (IOCL already holds it). Fix order:
+  SQL ~/.claude/knowledge/manual-db/2026-12-01-torg8417-pan8780-iocl-phone.sql (PAN 8780 phone -> 9759111168),
+  then 5, 6 (creates the IOCL customer), then 4 (first IOCL card, truck 10397).
   Use the prod environment with your own adminStaticToken; never commit the token.
 }
