@@ -1,0 +1,48 @@
+meta {
+  name: Reject PAN card
+  type: http
+  seq: 1
+}
+
+put {
+  url: {{baseUrl}}/api/pan/:id/reject?notes=Name on PAN does not match the owner
+  body: json
+  auth: bearer
+}
+
+params:query {
+  notes: Name on PAN does not match the owner
+}
+
+params:path {
+  id: {{panCardId}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{vahnAdminToken}}
+}
+
+body:json {
+  {}
+}
+
+docs {
+  `PUT /api/pan/{id}/reject` — `PANCardResource.rejectPANCard` (plutus-java develop).
+  Roles: VAHN_ADMIN only.
+
+  Input: PAN card id in the path; the reason goes in the `notes` **query param** (optional, no
+  body is read; `{}` is sent only because the resource consumes JSON).
+
+  Effect: PAN status → REJECTED, notes stored as verification notes.
+
+  Responses:
+  - 200: the updated `PANCardDTO` (`status: "REJECTED"`).
+  - 400: "PAN Card is already rejected" / "PAN Card is already verified" (only a pending or failed
+    PAN can be rejected).
+  - 404: "PAN Card not found".
+  - 403: caller is not VAHN_ADMIN.
+}

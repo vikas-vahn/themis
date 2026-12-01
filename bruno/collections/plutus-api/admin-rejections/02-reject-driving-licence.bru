@@ -1,0 +1,50 @@
+meta {
+  name: Reject driving licence
+  type: http
+  seq: 2
+}
+
+put {
+  url: {{baseUrl}}/api/drivers/v1/:id/reject-dl
+  body: json
+  auth: bearer
+}
+
+params:path {
+  id: {{driverId}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{vahnAdminToken}}
+}
+
+body:json {
+  {
+    "reasonCode": "BLURRY_IMAGE",
+    "notes": "Licence photo is too blurry to read"
+  }
+}
+
+docs {
+  `PUT /api/drivers/v1/{id}/reject-dl` — `DriverResource.rejectDlV1` (plutus-java develop).
+  Roles: VAHN_ADMIN only. `id` is the **driver id** (not the user id).
+
+  Body (`DlRejectionRequestDTO`):
+  - `reasonCode` (required): `BLURRY_IMAGE` | `DL_NOT_VISIBLE` | `NAME_MISMATCH` | `OTHER`.
+  - `notes`: free text; required when `reasonCode` is `OTHER`.
+
+  Only allowed while the driver-user's onboardingStatus is `DL_NUMBER_ADDED` or `DL_IMAGES_ADDED`.
+  Effect: onboardingStatus → `DL_REJECTED`; the driver can re-upload.
+
+  Responses:
+  - 200: the updated `DriverDTO`.
+  - 400: missing `reasonCode`, or `OTHER` without `notes`.
+  - 404: driver not found.
+  - 409: onboardingStatus is not `DL_NUMBER_ADDED` / `DL_IMAGES_ADDED`.
+
+  The older `PUT /api/drivers/{id}/reject-dl?reason=...` still works but is deprecated; use this one.
+}

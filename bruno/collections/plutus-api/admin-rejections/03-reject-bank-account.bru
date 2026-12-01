@@ -1,0 +1,46 @@
+meta {
+  name: Reject bank account
+  type: http
+  seq: 3
+}
+
+put {
+  url: {{baseUrl}}/api/bank-accounts/:id/reject
+  body: json
+  auth: bearer
+}
+
+params:path {
+  id: {{bankAccountId}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{vahnAdminToken}}
+}
+
+body:json {
+  {
+    "reason": "ID proof does not match the account holder name"
+  }
+}
+
+docs {
+  `PUT /api/bank-accounts/{id}/reject` — `BankAccountResource.rejectBankAccount` (plutus-java develop).
+  Roles: VAHN_ADMIN only.
+
+  Body (`RejectionRequestDTO`): `{"reason": "..."}` — a non-blank reason is required. The legacy
+  `verificationNotes` query param is still accepted; the body wins when both are sent.
+
+  Effect: bank account → rejected with the reason. The owner can resubmit ID proof on the same
+  account while submissions remain.
+
+  Responses:
+  - 200: the updated `BankAccountDTO`.
+  - 400: account already verified, or no reason given.
+  - 404: bank account not found.
+  - 403: caller is not VAHN_ADMIN.
+}

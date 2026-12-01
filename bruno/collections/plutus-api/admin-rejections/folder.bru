@@ -1,0 +1,19 @@
+meta {
+  name: admin-rejections
+}
+
+docs {
+  VAHN admin rejects a document after manual review. One request per document type:
+  01 PAN, 02 driving licence, 03 bank account. Each takes the record id as the `id` path param.
+
+  Auth: `{{vahnAdminToken}}` (the static VAHN_ADMIN token, or any VAHN_ADMIN user's access token).
+  It is blank in environments/staging.bru; pass it at run time and never commit it:
+    npx @usebruno/cli run admin-rejections/01-reject-pan-card.bru --env staging \
+      --env-var vahnAdminToken=<token> --env-var panCardId=<id>
+
+  These are writes. Run them on staging only, against records you created for the test.
+
+  RC: plutus-java has no admin "reject RC" endpoint (checked develop and main, 2026-12-01).
+  `TruckVerificationStatus.REJECTED` exists but nothing sets it. Admins can only verify a truck
+  manually (`PUT /api/trucks/{truckId}/verify-manual`) or retry verification.
+}
