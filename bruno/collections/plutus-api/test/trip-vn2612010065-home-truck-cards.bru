@@ -1,0 +1,52 @@
+meta {
+  name: VN2612010065 hidden - home truck cards
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/trucks/v2
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{testUserToken}}
+}
+
+body:json {
+  {
+    "pageNumber": 1,
+    "itemsPerPage": 200
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+}
+
+tests {
+  test("no truck card shows trip 34813 / VN2612010065", function () {
+    const shown = (res.body.data.trucksList || []).filter(function (t) {
+      return t.trip && (t.trip.id === 34813 || t.trip.tripNumber === "VN2612010065");
+    });
+    expect(shown.map(function (t) { return t.registrationNumber || t.id; }), "trucks still showing the trip").to.eql([]);
+  });
+
+  test("truck RJ47GB1516 card (info)", function () {
+    const k = (res.body.data.trucksList || []).find(function (t) { return t.registrationNumber === "RJ47GB1516"; });
+    console.log(k ? JSON.stringify({ id: k.id, status: k.status, trip: k.trip ? { id: k.trip.id, tripNumber: k.trip.tripNumber, status: k.trip.status } : null }) : "RJ47GB1516 not in this page");
+  });
+}
+
+docs {
+  Home screen truck cards (POST /api/trucks/v2), the list the app calls on Home. Trip VN2612010065
+  (id 34813, truck 10082 RJ47GB1516, owner torg 8054, hirer torg 8461) was soft-deleted by hand on prod.
+  The card reads truck_card_state.display_trip_id and TripDAO.findByIds does not skip deleted trips, so
+  the card must have been moved off 34813 for this to pass. Run as a torg 8054 or 8461 user.
+}

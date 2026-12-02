@@ -1,0 +1,27 @@
+meta {
+  name: VN2612010065 hidden - get by id
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/trips/v2/34813
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{testUserToken}}
+}
+
+tests {
+  test("trip detail is not served for the deleted trip", function () {
+    console.log(JSON.stringify({ httpStatus: res.status, success: res.body.success, statusCode: res.body.statusCode, message: res.body.message }));
+    expect(res.body.success === false || res.status === 404, "deleted trip still returned").to.equal(true);
+  });
+}
+
+docs {
+  Trip detail (GET /api/trips/v2/34813), what the app opens from a card or a push. Errors come back as
+  HTTP 200 with success false, so the test reads success, not the HTTP status.
+}

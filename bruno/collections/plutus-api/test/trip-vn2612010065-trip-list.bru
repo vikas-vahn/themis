@@ -1,0 +1,32 @@
+meta {
+  name: VN2612010065 hidden - trip list
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/v2/trips?visibility=ALL&limit=100
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{testUserToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+}
+
+tests {
+  test("trip list has no 34813 / VN2612010065", function () {
+    const rows = (res.body.data && res.body.data.data) || [];
+    const hit = rows.filter(function (r) { return r.id === 34813 || r.tripNumber === "VN2612010065"; });
+    expect(hit.length, "rows for the deleted trip").to.equal(0);
+  });
+}
+
+docs {
+  Trips tab list (GET /api/v2/trips, all statuses, first 100). Run as a torg 8054 or 8461 user.
+}
