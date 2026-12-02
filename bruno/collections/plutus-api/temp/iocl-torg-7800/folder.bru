@@ -1,0 +1,25 @@
+meta {
+  name: iocl-torg-7800 (Anup Singh Bhatia, all trucks)
+  seq: 22
+}
+
+docs {
+  One-off: IOCL truck fuel cards for every truck of torg 7800 (owner login ends 5551).
+  Production state checked 2026-12-02:
+  - 13 live trucks, all VERIFIED, all on PAN 8087 (VERIFIED, phone ends 3715). No IOCL customer, no IOCL card.
+  - 12 trucks have a driver; truck 10416 (MH10DT9255) has none, so it cannot get a card (HTTP 400). Assign a driver first.
+  - Drivers hold BPCL cards on their own phones; that does not block an IOCL card. No driver has an alternate phone,
+    so the endpoint clearing it loses nothing.
+  - Why it failed so far: on 2026-12-01 11:29 UTC the queued IOCL job for truck 10415 failed with
+    `Aadhaar.getAddressObject() is null`. IOCL customer creation reads the torg's most recently UPDATED Aadhaar
+    (`AadhaarDAO.findByTorgId`), which is 7234 (PENDING, no address, no DOB). 7229 is VERIFIED with DOB and a
+    full address (house line is filled, so no blank-Address1 problem like torg 8054).
+
+  Order: 1, 2, wait, 3. If truck 10415 has an ACTIVE IOCL card, run every step 4 (one per truck), then 5.
+  Step 2 does one truck only so the IOCL customer is created once.
+  Stop conditions:
+  - Step 2 says the PAN or mobile already exists at IOCL: the PAN phone (ends 3715) is registered outside Vahn.
+    Same case as torgs 8417/8054; needs a different phone on pan_card 8087 via SQL. Do not run step 4.
+  - Step 2 returns 500 "Failed to create fuel card": the cause is in the plutus logs; fix it before step 4.
+  Use the prod environment with your own adminStaticToken; never commit the token.
+}

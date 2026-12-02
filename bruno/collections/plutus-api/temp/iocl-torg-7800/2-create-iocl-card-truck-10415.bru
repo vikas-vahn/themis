@@ -1,0 +1,40 @@
+meta {
+  name: 2 - POST /api/trucks/10415/fuel-card (IOCL, first truck: creates the IOCL customer)
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/trucks/:truckId/fuel-card?provider=IOCL
+  body: json
+  auth: bearer
+}
+
+params:query {
+  provider: IOCL
+}
+
+params:path {
+  truckId: 10415
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  {}
+}
+
+docs {
+  `TruckResource.createFuelCard` (plutus-java `common/controller/TruckResource.java:390`), VAHN_ADMIN.
+  Truck 10415 (MH10AW7528), driver 21026. Real external write: creates the IOCL XtraPower customer for PAN 8087
+  (mobile = the PAN's phone, ends 3715) and saves it in fuel_company_customers, then the card on the driver's phone.
+  Expect HTTP 201. HTTP 500 "Failed to create fuel card" means look in the plutus logs
+  (`{service_name="plutus"} |= "truck 10415"`). If IOCL says the PAN or mobile already exists, stop (see folder docs).
+  Run step 3 next.
+}

@@ -1,0 +1,25 @@
+meta {
+  name: 5 - GET /api/trucks/torg/fuel-cards (torg 7800, IOCL, final)
+  type: http
+  seq: 15
+}
+
+get {
+  url: {{baseUrl}}/api/trucks/torg/fuel-cards?torgId=7800&provider=IOCL
+  body: none
+  auth: bearer
+}
+
+params:query {
+  torgId: 7800
+  provider: IOCL
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+docs {
+  Read only. Expect 12 ACTIVE IOCL cards: trucks 9730, 9737, 9906, 9950, 9952, 10043, 10415, 10417-10421.
+  Truck 10416 (MH10DT9255) has no driver, so no card.
+}

@@ -1,0 +1,38 @@
+meta {
+  name: 4 - POST /api/trucks/10421/fuel-card (IOCL, MH10EQ5025)
+  type: http
+  seq: 14
+}
+
+post {
+  url: {{baseUrl}}/api/trucks/:truckId/fuel-card?provider=IOCL
+  body: json
+  auth: bearer
+}
+
+params:query {
+  provider: IOCL
+}
+
+params:path {
+  truckId: 10421
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  {}
+}
+
+docs {
+  Only after step 3 shows an ACTIVE IOCL card on truck 10415 (the IOCL customer exists).
+  Truck 10421 (MH10EQ5025), driver 21032. Real external write: an IOCL card on the driver's phone under the existing customer.
+  Expect HTTP 201. HTTP 400 "Active fuel card already exists" means it is already done (safe to repeat).
+  HTTP 500: the cause is in the plutus logs; carry on with the other trucks and report this one.
+}

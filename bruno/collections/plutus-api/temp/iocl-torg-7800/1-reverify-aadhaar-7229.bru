@@ -1,0 +1,38 @@
+meta {
+  name: 1 - PUT /api/aadhaar/7229/verify (make it the torg's Aadhaar for IOCL)
+  type: http
+  seq: 1
+}
+
+put {
+  url: {{baseUrl}}/api/aadhaar/:id/verify?notes=Re-verified so IOCL customer creation uses this record (torg 7800, PAN 8087)
+  body: json
+  auth: bearer
+}
+
+params:query {
+  notes: Re-verified so IOCL customer creation uses this record (torg 7800, PAN 8087)
+}
+
+params:path {
+  id: 7229
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  {}
+}
+
+docs {
+  `AadhaarResource.verifyAadhaar` (plutus-java `onboarding/controller/AadhaarResource.java:326`), VAHN_ADMIN. No provider call.
+  7229 is already VERIFIED; this only bumps its updated_at so `AadhaarDAO.findByTorgId` returns it instead of
+  7234 (PENDING, no address). If 7234 is edited later it becomes "latest" again, so run step 2 right after this.
+  Expect success: true.
+}

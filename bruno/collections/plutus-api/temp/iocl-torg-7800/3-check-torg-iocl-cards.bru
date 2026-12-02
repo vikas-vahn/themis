@@ -1,0 +1,24 @@
+meta {
+  name: 3 - GET /api/trucks/torg/fuel-cards (torg 7800, IOCL)
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/trucks/torg/fuel-cards?torgId=7800&provider=IOCL
+  body: none
+  auth: bearer
+}
+
+params:query {
+  torgId: 7800
+  provider: IOCL
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+docs {
+  Read only. After step 2, expect an ACTIVE IOCL card on truck 10415. Only then run the step 4 requests.
+}
