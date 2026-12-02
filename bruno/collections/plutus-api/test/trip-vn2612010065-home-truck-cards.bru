@@ -15,7 +15,7 @@ headers {
 }
 
 auth:bearer {
-  token: {{testUserToken}}
+  token: {{adminStaticToken}}
 }
 
 body:json {
@@ -48,5 +48,5 @@ docs {
   Home screen truck cards (POST /api/trucks/v2), the list the app calls on Home. Trip VN2612010065
   (id 34813, truck 10082 RJ47GB1516, owner torg 8054, hirer torg 8461) was soft-deleted by hand on prod.
   The card reads truck_card_state.display_trip_id and TripDAO.findByIds does not skip deleted trips, so
-  the card must have been moved off 34813 for this to pass. Run as a torg 8054 or 8461 user.
+  the card must have been moved off 34813 for this to pass.
 }

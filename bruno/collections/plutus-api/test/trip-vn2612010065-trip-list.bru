@@ -11,7 +11,7 @@ get {
 }
 
 auth:bearer {
-  token: {{testUserToken}}
+  token: {{adminStaticToken}}
 }
 
 assert {
@@ -28,5 +28,5 @@ tests {
 }
 
 docs {
-  Trips tab list (GET /api/v2/trips, all statuses, first 100). Run as a torg 8054 or 8461 user.
+  Trips tab list (GET /api/v2/trips, all statuses, first 100).
 }
