@@ -1,0 +1,52 @@
+meta {
+  name: 7a - POST /api/trucks/{truckId}/fuel-card (IOCL, after phone option A)
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/api/trucks/:truckId/fuel-card?provider=IOCL
+  body: json
+  auth: bearer
+}
+
+params:query {
+  provider: IOCL
+}
+
+params:path {
+  truckId: 10077
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  {}
+}
+
+docs {
+  Option A: PAN 8747 uses the owner's mobile (the one on PAN 8351, ending 1515). IOCL never checked that number:
+  every 8351 call failed validation first. If 8351 really is an IOCL customer outside Vahn, IOCL will refuse it; then do 7b.
+  Prerequisite, run by hand in DBeaver on prod: ~/.claude/knowledge/manual-db/2026-12-02-torg8054-pan8747-iocl-phone-A-owner.sql
+  (rollback for A and B: 2026-12-02-torg8054-pan8747-iocl-phone-ROLLBACK.sql). Check with step 6 that PAN 8747 shows the new number.
+
+  Why: IOCL takes the customer mobile only from pan_card.phone (XtraPowerFuelCardClient), and no API changes a PAN's phone.
+  On 2026-12-02 14:31 IST step 4 got "PAN is OK, Mobile Number already exists against an IOCL-onboarded customer."
+  for the number ending 4915. That was the first CreateCustomer for this torg to pass IOCL validation: all 16 earlier calls
+  (PAN 8351 with ...1515 on 23/26/27 Nov, PAN 8747 with ...4915 on 1 Dec) died on "Invalid request" (blank Address1).
+
+  Same call as step 4: creates the IOCL customer for PAN 8747 (reusing uploaded form FORM0112084855), then the card on
+  driver 20660's phone. Real external write. Without alternateMobileNumber it clears the driver's alternate phone.
+  - HTTP 200 with the card: done. Run step 3, then 5 and 6.
+  - HTTP 500 "Failed to create fuel card": the reason is in Loki ({job="plutus"} |= "trucks/10077/fuel-card") or
+    audit_logs_external (path /AggregatorAPI/CreateCustomer).
+    "Mobile Number already exists" again: that number is taken too; try the other option.
+    "PAN/Mobile already exists for this Partner": IOCL created the customer but we did not get its id; get the
+    CustomerId from IOCL and insert fuel_company_customers by hand (see torg 8417, 2026-12-01).
+}

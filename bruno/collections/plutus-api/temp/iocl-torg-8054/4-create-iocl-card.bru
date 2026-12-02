@@ -37,6 +37,6 @@ docs {
   Safe to repeat: a truck that already has an ACTIVE IOCL card gets HTTP 400 "Active fuel card already exists".
   - Without `alternateMobileNumber` it clears the driver's alternate phone (the endpoint always overwrites it).
   - Errors are HTTP 500 `Failed to create fuel card`; the cause is in the plutus logs.
-  - Customer creation reads one Aadhaar per torg (`AadhaarDAO.findByTorgId`, latest updated), which is
-    7759 (PENDING), not the VERIFIED 7459. If it fails on date of birth or address, that is the cause.
+  - Customer creation reads one Aadhaar per torg (`AadhaarDAO.findByTorgId`, latest updated). Since the
+    2026-12-02 address SQL that is the VERIFIED 7459; before it, 7759 (PENDING, no address) was picked.
 }

@@ -20,6 +20,11 @@ docs {
   After 2a the job reached IOCL, which answered "Invalid request": Address1 was blank (Aadhaar 7459 has no house line).
   Next: 2b, 2c (creates the IOCL customer), then step 2 again, wait about a minute, 3. If truck 10077 has an IOCL card, run 5 then 6.
   If it has none, run 4 (the real error is in the plutus logs) and fix that before 5.
+  2026-12-02: Aadhaar 7459 address filled by SQL (house "Truck Stand, Ajmer Road", vtc "Padasoli"); it is now the
+  torg's latest Aadhaar, so 2b/2c are no longer needed. Step 4 then passed IOCL validation for the first time and got
+  "PAN is OK, Mobile Number already exists against an IOCL-onboarded customer." (PAN 8747's phone, ending 4915).
+  Every earlier CreateCustomer (11 on PAN 8351 / ...1515, 5 on PAN 8747 / ...4915) failed on the blank address, so
+  IOCL has never checked PAN 8351 or the ...1515 number. Next: phone SQL option A or B, then 7a or 7b; then 3, 5, 6.
   Step 2 moves one truck only so the IOCL customer is created once; moving all 13 together
   would queue 13 card jobs that each try to create the same customer.
   Use the prod environment with your own adminStaticToken; never commit the token.
