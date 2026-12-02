@@ -46,6 +46,12 @@ docs {
     the transaction summary and the driver payment summary fuel lines; the test trip is deleted at the end. No settlement
     is run (a settlement is a PAYOUT).
   - 116-117: the v2 trips and market trips reports (XLSX).
+  - 118-131: fuel and FASTag totals on ON_ACTUALS trips (PR #1166). Self-contained (own login, torg 141 admin, trip
+    `plutusTripFinanceFuelTotalsTripId`, an ON_ACTUALS trip that already has a FUEL_FULL line): `totalTripExpenses` and the
+    transaction-summary `totalAmount` stay full, driver-due `budget` / `driverAmountDue` leave fuel out, a temporary
+    FUEL_FULL line is added, edited (by id and by key, both audited as TRIP_FUEL_LINE) and deleted, and the paid-vs-summary
+    regression on trip 1759 (paid 37032.50) and 4057+1759 (total due 30275.65). The audit rows themselves are VAHN_ADMIN-only
+    to read. No settlement, payout or message.
 
   IMPORTANT: a hire that is settled is locked for good (HIRE_SETTLED on any change of the hire cost, revenue, stored
   payments or a revert), and nothing can undo it. Never settle the shared market trip. All hire payments are records only:

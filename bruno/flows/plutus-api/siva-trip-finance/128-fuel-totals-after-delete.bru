@@ -1,0 +1,33 @@
+meta {
+  name: Fuel totals: after the delete the trip is back to the start
+  type: http
+  seq: 128
+}
+
+get {
+  url: {{baseUrl}}/api/trips/v2/{{plutusTripFinanceFuelTotalsTripId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceFuelTotalsToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+}
+
+tests {
+  test("total and budget as in step 119", function () {
+    const d = res.body.data;
+    expect(d.totalTripExpenses).to.be.closeTo(Number(bru.getVar("plutusTripFinanceFuelTotalsTotal")), 0.01);
+    expect(d.driverAmountDue.budget).to.be.closeTo(Number(bru.getVar("plutusTripFinanceFuelTotalsBudget")), 0.01);
+  });
+}
+
+docs {
+  Confirms the flow left the test trip as it found it.
+}

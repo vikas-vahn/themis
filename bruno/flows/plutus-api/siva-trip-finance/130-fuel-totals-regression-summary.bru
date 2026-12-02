@@ -1,0 +1,39 @@
+meta {
+  name: Fuel totals: transaction-summary totalAmount of trip 1759 equals driver-due paid
+  type: http
+  seq: 130
+}
+
+post {
+  url: {{baseUrl}}/api/trips/transaction-summary
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceFuelTotalsToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  [{{plutusTripFinanceDriverDueRegressionTripId}}]
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+}
+
+tests {
+  test("totalAmount equals driver-due paid (no row of an older trip is left out of the due)", function () {
+    expect(res.body.data.totalAmount).to.be.closeTo(Number(bru.getVar("plutusTripFinanceDriverDueRegressionPaid")), 0.01);
+    expect(res.body.data.totalAmount).to.be.closeTo(37032.5, 0.01);
+  });
+}
+
+docs {
+  The consistency check: on an older (non ON_ACTUALS) trip the summary total and the due's paid are the same number.
+}

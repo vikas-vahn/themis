@@ -1,0 +1,31 @@
+meta {
+  name: Fuel totals: DELETE /api/trip-expenses/{id} removes the temporary fuel line (audited, action DELETED)
+  type: http
+  seq: 127
+}
+
+delete {
+  url: {{baseUrl}}/api/trip-expenses/{{plutusTripFinanceFuelLineId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceFuelTotalsToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {}
+}
+
+tests {
+  test("deleted (HTTP 204 or 200)", function () { expect([200, 204]).to.include(res.status); });
+}
+
+docs {
+  Writes a DELETED audit row with the line's last state.
+}

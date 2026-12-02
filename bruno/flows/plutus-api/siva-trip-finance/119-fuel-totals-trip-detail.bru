@@ -1,0 +1,52 @@
+meta {
+  name: Fuel totals: GET /api/trips/v2/{id} on ON_ACTUALS keeps totalTripExpenses full, driverAmountDue leaves fuel out
+  type: http
+  seq: 119
+}
+
+get {
+  url: {{baseUrl}}/api/trips/v2/{{plutusTripFinanceFuelTotalsTripId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceFuelTotalsToken}}
+}
+
+script:post-response {
+  bru.setVar("plutusTripFinanceFuelTotalsTotal", res.body.data.totalTripExpenses);
+  bru.setVar("plutusTripFinanceFuelTotalsBudget", res.body.data.driverAmountDue.budget);
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+  res.body.data.fuelCalculationType: eq ON_ACTUALS
+}
+
+tests {
+  test("totalTripExpenses is the sum of every enabled row, fuel included", function () {
+    const d = res.body.data;
+    const rows = d.tripExpenses.filter(function (e) { return e.expenseEnabled !== false; });
+    const sum = rows.reduce(function (a, e) { return a + e.amount; }, 0);
+    expect(d.totalTripExpenses).to.be.closeTo(sum, 0.01);
+    const fuel = rows.filter(function (e) { return e.expenseType === "FUEL_FULL" || e.expenseType === "FUEL_EMPTY"; });
+    expect(fuel.length).to.be.greaterThan(0);
+  });
+
+  test("driverAmountDue.budget leaves the fuel lines out", function () {
+    const d = res.body.data;
+    const fuel = d.tripExpenses.filter(function (e) { return e.expenseEnabled !== false && (e.expenseType === "FUEL_FULL" || e.expenseType === "FUEL_EMPTY"); })
+      .reduce(function (a, e) { return a + e.amount; }, 0);
+    expect(fuel).to.be.greaterThan(0);
+    expect(d.driverAmountDue.budget).to.be.at.most(d.totalTripExpenses - fuel + 0.01);
+    expect(d.driverAmountDue.due).to.be.closeTo(d.driverAmountDue.budget - d.driverAmountDue.paid, 0.01);
+  });
+}
+
+docs {
+  PRD FR9 / F3: on an ON_ACTUALS trip `totalTripExpenses` stays full (fuel and FASTag included); only `driverAmountDue` leaves fuel and FASTag out.
+  Remembers the total and the budget in runtime vars so steps 120-128 can compare.
+}

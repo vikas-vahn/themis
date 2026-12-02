@@ -1,0 +1,38 @@
+meta {
+  name: Fuel totals: log in as the torg 141 admin (owner of the ON_ACTUALS test trip)
+  type: http
+  seq: 118
+}
+
+post {
+  url: {{baseUrl}}/api/auth/verify-otp
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "phone": "{{plutusTripFinanceTruckOwnerPhone}}",
+    "otp": "{{plutusTripFinanceOtp}}"
+  }
+}
+
+script:post-response {
+  bru.setVar("plutusTripFinanceFuelTotalsToken", res.body.data.accessToken);
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+  res.body.data.accessToken: isString
+}
+
+docs {
+  ENG-1431 fuel totals, steps 118-131. Logs in the torg 141 TORG_ADMIN (staging OTP 776677) and keeps the token in the runtime var `plutusTripFinanceFuelTotalsToken`.
+  Needs the ON_ACTUALS test trip `plutusTripFinanceFuelTotalsTripId` (torg 141) and the old trips 1759 and 4057 (also torg 141). Steps 118-132 do not need steps 1-117.
+}

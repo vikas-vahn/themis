@@ -1,0 +1,36 @@
+meta {
+  name: Fuel totals: PUT /api/trip-expenses/{id} on a fuel line (audited as TRIP_FUEL_LINE)
+  type: http
+  seq: 125
+}
+
+put {
+  url: {{baseUrl}}/api/trip-expenses/{{plutusTripFinanceFuelLineId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceFuelTotalsToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "amount": 150
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+  res.body.data.amount: eq 150
+}
+
+docs {
+  Writes an `audit_logs` row (entity TRIP_FUEL_LINE, id `expense:<id>`, action UPDATED). The read endpoints (`/api/audit-logs/entity/TRIP_FUEL_LINE?entityId=...`) are VAHN_ADMIN only and this flow has no admin login, so only the write is asserted here.
+}

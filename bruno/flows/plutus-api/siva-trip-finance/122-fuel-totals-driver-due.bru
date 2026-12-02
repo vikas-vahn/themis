@@ -1,0 +1,47 @@
+meta {
+  name: Fuel totals: POST /api/v2/trips/driver-due on ON_ACTUALS: budget excludes fuel, paid is the counted rows
+  type: http
+  seq: 122
+}
+
+post {
+  url: {{baseUrl}}/api/v2/trips/driver-due
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceFuelTotalsToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "tripIds": [{{plutusTripFinanceFuelTotalsTripId}}]
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+  res.body.data.trips[0].fuelCalculationType: eq ON_ACTUALS
+}
+
+tests {
+  test("same budget as the trip detail; paid is the rows that count toward the due", function () {
+    const r = res.body.data.trips[0];
+    expect(r.budget).to.be.closeTo(Number(bru.getVar("plutusTripFinanceFuelTotalsBudget")), 0.01);
+    expect(r.budget).to.be.below(Number(bru.getVar("plutusTripFinanceFuelTotalsTotal")));
+    expect(r.paid).to.be.closeTo(Number(bru.getVar("plutusTripFinanceFuelTotalsCountedPaid")), 0.01);
+    expect(r.due).to.be.closeTo(r.budget - r.paid, 0.01);
+    expect(res.body.data.total.due).to.be.closeTo(r.due, 0.01);
+  });
+}
+
+docs {
+  Reads only, no settlement.
+}

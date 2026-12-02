@@ -1,0 +1,37 @@
+meta {
+  name: Fuel totals: driver-due for trips 4057 and 1759 totals due 30275.65
+  type: http
+  seq: 131
+}
+
+post {
+  url: {{baseUrl}}/api/v2/trips/driver-due
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceFuelTotalsToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "tripIds": [{{plutusTripFinanceDriverDueRegressionOtherTripId}}, {{plutusTripFinanceDriverDueRegressionTripId}}]
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+  res.body.data.trips.length: eq 2
+  res.body.data.total.due: eq 30275.65
+}
+
+docs {
+  Same regression, two trips: total.due is the sum of the rows (51108.15 and -20832.50).
+}

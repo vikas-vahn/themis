@@ -1,0 +1,40 @@
+meta {
+  name: Fuel totals: driver-due paid on trip 1759 (CREDIT vendor rows linked from expenses)
+  type: http
+  seq: 129
+}
+
+post {
+  url: {{baseUrl}}/api/v2/trips/driver-due
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceFuelTotalsToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "tripIds": [{{plutusTripFinanceDriverDueRegressionTripId}}]
+  }
+}
+
+script:post-response {
+  bru.setVar("plutusTripFinanceDriverDueRegressionPaid", res.body.data.trips[0].paid);
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+  res.body.data.trips[0].paid: eq 37032.5
+}
+
+docs {
+  Regression for the Hibernate-proxy bug: a CREDIT vendor/cash/driver row linked from a trip expense used to be missed by driver-due's paid. Trip 1759 (torg 141) must give 37032.50.
+}

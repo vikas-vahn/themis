@@ -1,0 +1,33 @@
+meta {
+  name: Fuel totals: the 100 is in totalTripExpenses but not in driverAmountDue
+  type: http
+  seq: 124
+}
+
+get {
+  url: {{baseUrl}}/api/trips/v2/{{plutusTripFinanceFuelTotalsTripId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceFuelTotalsToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+}
+
+tests {
+  test("total up by 100, budget unchanged", function () {
+    const d = res.body.data;
+    expect(d.totalTripExpenses).to.be.closeTo(Number(bru.getVar("plutusTripFinanceFuelTotalsTotal")) + 100, 0.01);
+    expect(d.driverAmountDue.budget).to.be.closeTo(Number(bru.getVar("plutusTripFinanceFuelTotalsBudget")), 0.01);
+  });
+}
+
+docs {
+  A new fuel line moves the full total, never the due.
+}

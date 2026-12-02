@@ -1,0 +1,36 @@
+meta {
+  name: Fuel totals: PUT /api/trip-expenses/key/{expenseKey} puts the amount back to 100
+  type: http
+  seq: 126
+}
+
+put {
+  url: {{baseUrl}}/api/trip-expenses/key/expense:{{plutusTripFinanceFuelLineId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceFuelTotalsToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "amount": 100
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+  res.body.data.amount: eq 100
+}
+
+docs {
+  The keyed endpoint audits the same way (second UPDATED row).
+}

@@ -1,0 +1,33 @@
+meta {
+  name: Fuel totals: GET /api/trips/{id}/transaction-summary equals the POST for the same trip
+  type: http
+  seq: 121
+}
+
+get {
+  url: {{baseUrl}}/api/trips/{{plutusTripFinanceFuelTotalsTripId}}/transaction-summary
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceFuelTotalsToken}}
+}
+
+assert {
+  res.status: eq 200
+}
+
+tests {
+  test("totalAmount is every listed row", function () {
+    const d = res.body.data;
+    const groups = ["fuelTransactions", "fastagTransactions", "driverAccountTransactions", "previousTripTransactions", "settlementTransactions", "cashTransactions", "otherTransactions", "vendorTransactions"];
+    let all = 0;
+    groups.forEach(function (g) { d[g].transactions.forEach(function (t) { all += t.amount; }); });
+    expect(d.totalAmount).to.be.closeTo(all, 0.01);
+  });
+}
+
+docs {
+  The single-trip read of the same summary.
+}

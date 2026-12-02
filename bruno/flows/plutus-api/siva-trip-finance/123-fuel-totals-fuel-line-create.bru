@@ -1,0 +1,44 @@
+meta {
+  name: Fuel totals: POST /api/trip-expenses adds a temporary FUEL_FULL line of 100
+  type: http
+  seq: 123
+}
+
+post {
+  url: {{baseUrl}}/api/trip-expenses
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceFuelTotalsToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "tripId": {{plutusTripFinanceFuelTotalsTripId}},
+    "expenseType": "FUEL_FULL",
+    "amount": 100,
+    "extraInfo": {"litres": 1, "pricePerLitre": 100}
+  }
+}
+
+script:post-response {
+  bru.setVar("plutusTripFinanceFuelLineId", res.body.data.id);
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+  res.body.data.expenseType: eq FUEL_FULL
+  res.body.data.amount: eq 100
+}
+
+docs {
+  A plain expense record (no money moves). Steps 124-127 edit and delete it, so the trip ends as it started. If the flow stops here, DELETE `/api/trip-expenses/{{plutusTripFinanceFuelLineId}}`.
+}

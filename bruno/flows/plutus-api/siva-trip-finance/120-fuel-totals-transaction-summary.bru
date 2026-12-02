@@ -1,0 +1,49 @@
+meta {
+  name: Fuel totals: POST /api/trips/transaction-summary totalAmount is the sum of every listed row
+  type: http
+  seq: 120
+}
+
+post {
+  url: {{baseUrl}}/api/trips/transaction-summary
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusTripFinanceFuelTotalsToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  [{{plutusTripFinanceFuelTotalsTripId}}]
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+}
+
+tests {
+  test("totalAmount is every listed row; the counted rows are what driver-due calls paid", function () {
+    const d = res.body.data;
+    const groups = ["fuelTransactions", "fastagTransactions", "driverAccountTransactions", "previousTripTransactions", "settlementTransactions", "cashTransactions", "otherTransactions", "vendorTransactions"];
+    let all = 0, counted = 0;
+    groups.forEach(function (g) {
+      d[g].transactions.forEach(function (t) {
+        all += t.amount;
+        if (t.countsTowardDue !== false) { counted += t.amount; }
+      });
+    });
+    expect(d.totalAmount).to.be.closeTo(all, 0.01);
+    bru.setVar("plutusTripFinanceFuelTotalsCountedPaid", counted);
+  });
+}
+
+docs {
+  `totalAmount` stays full on an ON_ACTUALS trip; rows the due leaves out (fuel, FASTag) carry `countsTowardDue: false`. The test trip has no transactions, so both sums are 0; the false path needs a real fuel purchase (money), covered by plutus-java tests.
+  Body is a plain JSON array of ids (an object is HTTP 400).
+}

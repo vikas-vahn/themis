@@ -1,5 +1,5 @@
 meta {
-  name: driver-due on a trip you only hired: 403
+  name: driver-due on a trip you only hired: 404 (same as another company's trip)
   type: http
   seq: 109
 }
@@ -25,10 +25,10 @@ body:json {
 }
 
 assert {
-  res.body.statusCode: eq 403
+  res.body.statusCode: eq 404
   res.body.success: eq false
 }
 
 docs {
-  Only the trip's owner can see what its driver is due; the hirer of a market trip is refused.
+  Only the trip's owner can see what its driver is due; the hirer of a market trip gets the same 404 "Trip not found" as for another company's trip (no id leaked; 403 is only for a branch manager on a truck he does not manage).
 }
