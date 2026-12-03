@@ -1,18 +1,18 @@
 meta {
-  name: POST /api/transactions/admin/fuel-card-purchase (TS07HY6021, card 552, staging)
+  name: POST /api/transactions/admin/fuel-card-purchase (trip 4760, TS07HY6021, staging)
   type: http
   seq: 20
 }
 
 post {
-  url: {{baseUrl}}/api/transactions/admin/fuel-card-purchase?fuelCardId=552&amount=5000&fuelPrice=92.50&transactionDate={{fuelPurchaseDate}}&transactionReferenceId={{fuelPurchaseRef}}
+  url: {{baseUrl}}/api/transactions/admin/fuel-card-purchase?fuelCardId={{fuelCardId}}&amount=1500&fuelPrice=92.50&transactionDate={{fuelPurchaseDate}}&transactionReferenceId={{fuelPurchaseRef}}
   body: json
   auth: bearer
 }
 
 params:query {
-  fuelCardId: 552
-  amount: 5000
+  fuelCardId: {{fuelCardId}}
+  amount: 1500
   fuelPrice: 92.50
   transactionDate: {{fuelPurchaseDate}}
   transactionReferenceId: {{fuelPurchaseRef}}
@@ -31,7 +31,7 @@ body:json {
 }
 
 vars:pre-request {
-  fuelPurchaseAt: 
+  fuelPurchaseTripId: 4760
 }
 
 script:pre-request {
@@ -40,15 +40,40 @@ script:pre-request {
   if (!baseUrl.includes("sapi.trucks-way.com")) {
     throw new Error("This request is for staging only; baseUrl is " + baseUrl + ". Nothing sent.");
   }
-  // fuelPurchaseAt blank = now (lands on the truck's IN_PROGRESS trip). Set it to IST local time
-  // "yyyy-MM-ddTHH:mm:ss" to backdate the purchase into a finished trip's departure-arrival window.
-  const at = (bru.getRequestVar("fuelPurchaseAt") || "").toString().trim();
-  const when = at ? new Date(at + "+05:30").getTime() : Date.now();
-  if (Number.isNaN(when)) {
-    throw new Error("fuelPurchaseAt must be yyyy-MM-ddTHH:mm:ss (IST); got " + at + ". Nothing sent.");
+  const headers = { Authorization: "Bearer " + bru.interpolate("{{adminStaticToken}}") };
+  const unwrap = r => {
+    const b = (r && r.data) || {};
+    if (b.success === false || r.status === 401 || b.statusCode === 401) {
+      throw new Error("Lookup failed (" + (b.statusCode || r.status) + "): " + (b.message || JSON.stringify(b)) +
+        ". Is adminStaticToken the staging admin token? Nothing sent.");
+    }
+    return b.data !== undefined && !Array.isArray(b) ? b.data : b;
+  };
+  const tripId = bru.getRequestVar("fuelPurchaseTripId");
+
+  // 1. The trip: its truck and driver. A purchase timed now links only to an IN_PROGRESS trip.
+  const trip = unwrap(await bru.sendRequest({ method: "GET", url: baseUrl + "/api/trips/v1/" + tripId, headers }));
+  if (trip.status !== "IN_PROGRESS") {
+    throw new Error("Trip " + tripId + " is " + trip.status + ", not IN_PROGRESS; a purchase timed now would not link to it. Nothing sent.");
   }
-  bru.setVar("fuelPurchaseDate", when);
-  bru.setVar("fuelPurchaseRef", "TEST-FUEL-552-" + Date.now());
+
+  // 2. The trip truck's fuel card, from the trip's company (default ACTIVE card first).
+  const cards = unwrap(await bru.sendRequest({ method: "GET", url: baseUrl + "/api/fuel-cards/torg/" + trip.ownerId, headers }));
+  const onTruck = (Array.isArray(cards) ? cards : []).filter(c => c.truckId === trip.truckId);
+  const card = onTruck.find(c => c.isDefault && c.status === "ACTIVE") || onTruck.find(c => c.status === "ACTIVE");
+  if (!card) {
+    throw new Error("No ACTIVE fuel card on trip " + tripId + "'s truck " + trip.truckId + " (torg " + trip.ownerId +
+      "). Create or move a card onto that truck first. Nothing sent.");
+  }
+  console.log("Trip " + tripId + ": truck " + trip.truckId + ", driver " + trip.driverId + ", torg " + trip.ownerId +
+    "; using " + card.provider + " card " + card.id + " (" + card.cardNumber + ", driver " + card.driverName + ")");
+
+  // 3. Now, as epoch millis: within 1 hour of now the server links the purchase to the IN_PROGRESS trip
+  //    of the card driver's current truck.
+  const now = Date.now();
+  bru.setVar("fuelCardId", card.id);
+  bru.setVar("fuelPurchaseDate", now);
+  bru.setVar("fuelPurchaseRef", "TEST-FUEL-" + card.id + "-" + now);
 }
 
 tests {
@@ -58,32 +83,24 @@ tests {
 }
 
 docs {
-  Logs a ₹5,000 diesel purchase at ₹92.50/litre (54.05 L) on fuel card 552, as if the driver swiped it at a pump. STAGING ONLY.
+  Logs a ₹1,500 diesel purchase at ₹92.50/litre on the fuel card of trip 4760's truck (810, TS07HY6021, torg 315),
+  as if the driver swiped it at a pump, so it shows under fuel expenses on the trip-sheet review page. STAGING ONLY.
 
-  Card 552: BPCL FC3000245283, virtual, default, ACTIVE, mobile 9999996023, driver "vikas IIFJBC",
-  card record's truck 1066 (TN28AJ6810), balance 0.00, ledger balance 0.00 (as of 2026-12-03).
-  BPCL cards stay with the driver, so the purchase follows the driver; the trip match uses the driver's current truck.
+  Change the trip in `vars:pre-request` (`fuelPurchaseTripId`) and the amount and price in the URL.
+  The pre-request script reads the trip (`GET /api/trips/v1/{id}`), refuses unless it is IN_PROGRESS, takes the
+  ACTIVE card on the trip's truck from `GET /api/fuel-cards/torg/{ownerId}`, and sets `fuelCardId`,
+  `fuelPurchaseDate` (now, epoch millis) and a unique `fuelPurchaseRef`. It refuses to run unless `baseUrl` is staging.
 
-  Endpoint: `TransactionResource.recordFuelCardPurchaseTransaction` (plutus-java
-  `operations/controller/TransactionResource.java`, "For testing purposes"), VAHN_ADMIN, all inputs as query params.
-  It does not call IOCL or BPCL. `TransactionService.createFuelPurchaseTransaction`:
-  - writes a `fuel_card_vendor_transactions` row (DIESEL, quantity = amount / fuelPrice, points = 1% of amount);
-  - then `recordFuelCardPurchase`: a completed FUEL_CARD_PURCHASE debit transaction for the card's driver, truck and
-    torg (the driver's owner), attached to the truck's current trip when the date is within 1 hour of now; a fuel-card
-    ledger entry that lowers the card's ledger balance by the amount; Vahn coins and BPCL rewards.
-  The card must have a driver: without one the torg is null and the purchase step fails (logged only).
+  Why the trip's own card: `TransactionService.createFuelPurchaseTransaction` links a purchase timed within 1 hour
+  of now to the IN_PROGRESS trip of `card.driver.truck` (`TripDAO.findCurrentTripForTruck`). On 2026-12-03 card 552
+  (truck 1066, TN28AJ6810) was used: transaction 57491 was saved but linked to no trip, so the page did not show it.
 
-  Which trip it lands on (`TransactionService.createFuelPurchaseTransaction`, `TripDAO`):
-  - purchase time within 1 hour of now: the IN_PROGRESS trip of the driver's current truck, if any;
-  - otherwise: the card driver's trip whose departure <= time <= arrival (or IN_PROGRESS with no arrival),
-    and only if that trip's truck is the driver's current truck.
-  A completed trip (e.g. one under trip-sheet review) needs `fuelPurchaseAt` set inside its window, more than 1 hour ago.
-  The trip page's FUEL_FULL expense is built from the trip's linked FUEL_CARD_PURCHASE transactions, and only shows
-  when full fuel is enabled and the trip has a distance and the truck has a mileage.
+  Endpoint: `TransactionResource.recordFuelCardPurchaseTransaction` ("For testing purposes"), VAHN_ADMIN, query params
+  only. It does not call IOCL or BPCL. It writes a `fuel_card_vendor_transactions` row (DIESEL, quantity =
+  amount / fuelPrice), a completed FUEL_CARD_PURCHASE debit for the card's driver, truck and torg, a fuel-card ledger
+  entry that lowers the card's ledger balance (it can go negative), Vahn coins, and BPCL rewards on a BPCL card.
+  The page's fuel expense (FUEL_FULL) is built from the trip's linked purchases, and only appears when full fuel is
+  enabled for the trip, the trip has a distance and the truck has a mileage.
 
-  The pre-request script sets `fuelPurchaseDate` (from `fuelPurchaseAt`, else now; epoch millis) and a unique `fuelPurchaseRef`, and refuses to
-  run unless `baseUrl` is staging. Change `amount` and `fuelPrice` in the URL; `fuelPrice` must not be 0.
-
-  Expect HTTP 200 with an empty body. Failures inside the purchase step are only logged on the server
-  (the vendor row is still saved), so check afterwards: `GET /api/fuel-cards/552/transactions`.
+  Expect HTTP 200. Failures inside the purchase step are only logged on the server, so check the page afterwards.
 }
