@@ -20,3 +20,5 @@ variables:
     value: "{{process.env.CASHFREE_PROD_DOB}}"
   - name: cashfreeUpiMobile
     value: "{{process.env.CASHFREE_PROD_UPI_MOBILE}}"
+  - name: cashfreePan
+    value: "{{process.env.CASHFREE_PROD_PAN}}"

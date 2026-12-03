@@ -20,3 +20,5 @@ variables:
     value: 1994-08-05
   - name: cashfreeUpiMobile
     value: "9999999999"
+  - name: cashfreePan
+    value: ABCPV1234D

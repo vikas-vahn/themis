@@ -1,0 +1,70 @@
+info:
+  name: pan-360
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{cashfreeBaseUrl}}/pan/advance"
+  body:
+    type: json
+    data: |-
+      {
+        "verification_id": "{{cashfreeVerificationId}}",
+        "pan": "{{cashfreePan}}"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        // What IOCL customer creation would need: DOB + address split into street/city/state/pincode.
+        const body = res.getBody() || {};
+        const addr = body.address || {};
+        const filled = (v) => v !== undefined && v !== null && String(v).trim() !== "";
+        console.log("PAN 360 fields filled:", JSON.stringify({
+          status: body.status,
+          type: body.type,
+          aadhaar_linked: body.aadhaar_linked,
+          date_of_birth: filled(body.date_of_birth) ? "format " + String(body.date_of_birth).replace(/\d/g, "9") : "EMPTY",
+          gender: filled(body.gender),
+          address_full: filled(addr.full_address),
+          address_street: filled(addr.street),
+          address_city: filled(addr.city),
+          address_state: filled(addr.state),
+          address_pincode: filled(addr.pincode),
+          email: filled(body.email),
+          mobile: filled(body.mobile_number)
+        }));
+        test("PAN is VALID", function () {
+          expect(body.status, JSON.stringify(body)).to.equal("VALID");
+        });
+        test("DOB is returned", function () {
+          expect(filled(body.date_of_birth), "date_of_birth missing").to.equal(true);
+        });
+        test("Address has city, state and pincode", function () {
+          expect(filled(addr.city) && filled(addr.state) && filled(addr.pincode), JSON.stringify(addr)).to.equal(true);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  `POST /pan/advance` is Cashfree's PAN 360 (`/pan-360` is a 404). Body `{verification_id, pan}`.
+  Sandbox (2026-12-03) only answers its test PAN `ABCPV1234D`; any other PAN is a 502
+  `verification_failed`. Response: `status`, `registered_name`, `name_pan_card`, `first_name`,
+  `last_name`, `type`, `gender`, `date_of_birth` (`dd-MM-yyyy` in the sandbox), `masked_aadhaar_number`,
+  `aadhaar_linked`, `email` and `mobile_number` (masked), and
+  `address{full_address, street, city, state, pincode (a number), country}`.
+
+  IOCL mapping: DOB ← `date_of_birth` (to `dd/MM/yyyy`), Address1 ← `address.street`/`full_address`,
+  City ← `address.city`, State ← `address.state`, Pincode ← `address.pincode`.
+
+  Prod: set `CASHFREE_PROD_CLIENT_ID`, `CASHFREE_PROD_CLIENT_SECRET` and `CASHFREE_PROD_PAN` in the
+  collection `.env`. The console line "PAN 360 fields filled" shows which fields came back without
+  printing their values; the response pane shows the real data, so don't share screenshots of it.
+  Billed per call.

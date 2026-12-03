@@ -1,0 +1,11 @@
+info:
+  name: pan
+  type: folder
+
+docs:
+  content: |-
+    PAN 360 (`POST /pan/advance`): PAN holder's DOB, gender and split address. Evaluated in Dec 2026
+    as a non-Aadhaar KYC source for IOCL fuel-card customer creation (DOB + address). plutus-java does
+    not call it. Each prod call is billed and sends a real PAN to Cashfree: set the PAN in `.env`
+    (`CASHFREE_PROD_PAN`), never in this file.
+  type: text/markdown
