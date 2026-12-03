@@ -1,0 +1,26 @@
+meta {
+  name: 3 - GET /api/trucks/v2/admin (torg 8355 trucks, after)
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/trucks/v2/admin?ownerId=8355&take=50
+  body: none
+  auth: bearer
+}
+
+params:query {
+  ownerId: 8355
+  take: 50
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+docs {
+  `TruckResource.getAllTrucksForAdminV2`, read only. Same torg as step 1, about a minute after step 2.
+  Expect: 19 trucks; 14 with a driver, 5 without (DL1LY2763, DL1LAF5048, DL1LAM3796, DL1LX9178, DL1LAQ6859).
+  Check verificationStatus on each truck (RC).
+}

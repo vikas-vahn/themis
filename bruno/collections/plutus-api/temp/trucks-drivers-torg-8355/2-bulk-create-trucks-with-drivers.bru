@@ -1,0 +1,58 @@
+meta {
+  name: 2 - POST /api/trucks/bulk (19 trucks + 14 drivers, torg 8355)
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/trucks/bulk?torgId=8355
+  body: json
+  auth: bearer
+}
+
+params:query {
+  torgId: 8355
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  [
+    { "registrationNumber": "HR58E6017", "driver": { "name": "Rahul", "phone": "9289195824" } },
+    { "registrationNumber": "HR58D2409", "driver": { "name": "Pardeep", "phone": "9812646360" } },
+    { "registrationNumber": "HR58E5604", "driver": { "name": "Ranjeet Singh", "phone": "9084636300" } },
+    { "registrationNumber": "HR58B4982", "driver": { "name": "Vijay Kumar", "phone": "8864940069" } },
+    { "registrationNumber": "HR58D3212", "driver": { "name": "Rajesh Kumar Sahani", "phone": "9266514914" } },
+    { "registrationNumber": "HR58E4763", "driver": { "name": "Krishna Pratap Singh", "phone": "7037979299" } },
+    { "registrationNumber": "HR58E0301", "driver": { "name": "Chote", "phone": "9718361621" } },
+    { "registrationNumber": "HR58C7278", "driver": { "name": "Karim Khan", "phone": "9315277262" } },
+    { "registrationNumber": "DL1LY2763" },
+    { "registrationNumber": "DL1LAF5048" },
+    { "registrationNumber": "DL1LAM3796" },
+    { "registrationNumber": "DL1LAG6803", "driver": { "name": "Karan Singh", "phone": "9569075584" } },
+    { "registrationNumber": "DL1LAR5668", "driver": { "name": "Harjeet Singh", "phone": "7982016900" } },
+    { "registrationNumber": "DL1LAN1701", "driver": { "name": "Praveen Kumar", "phone": "9627506583" } },
+    { "registrationNumber": "DL1LX9178" },
+    { "registrationNumber": "DL1LAG1322", "driver": { "name": "Ramchandra", "phone": "9650648654" } },
+    { "registrationNumber": "DL1LAQ6519", "driver": { "name": "Lakhan Nath", "phone": "8349660829" } },
+    { "registrationNumber": "DL1LAQ6859" },
+    { "registrationNumber": "DL1MB6009", "driver": { "name": "Kapil Giri", "phone": "6396963689" } }
+  ]
+}
+
+docs {
+  `TruckResource.bulkCreateTrucks` -> `TruckService.bulkCreateTrucks` (origin/main), called as VAHN_ADMIN, so torgId
+  from the query is used. Torg 8355 (Manmeet Singh Jolly / JOLLY FARM FRESH PVT LTD).
+  Rows in sheet order. The sheet gives only driver name and phone; licenceNumber and dateOfBirth are optional in
+  `BulkTruckDriverInfo` and are left out. Rows without a driver send no `driver` object.
+  Each row is its own transaction; the response lists SUCCESS (with truckId) or FAILED (with the error) per registration.
+  Side effects: the post-create operations run truck RC verification (paid RC providers) and the card-state refresh;
+  on torg 8417 each new driver also got a fuel card. Safe to re-run only for rows that FAILED;
+  re-sending a SUCCESS row fails it as a duplicate registration.
+}

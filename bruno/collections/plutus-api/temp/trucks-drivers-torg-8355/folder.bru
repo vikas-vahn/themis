@@ -1,0 +1,18 @@
+meta {
+  name: trucks-drivers-torg-8355 (JOLLY FARM FRESH)
+  seq: 23
+}
+
+docs {
+  One-off: add 19 trucks to torg 8355 from the sheet "Vehicle and driver details.xlsx" (JOLLY FARM FRESH PVT LTD).
+  14 rows have a driver (name + phone only; the sheet has no licence number or date of birth). 5 rows have no driver
+  and get a truck only: DL1LY2763, DL1LAF5048, DL1LAM3796, DL1LX9178, DL1LAQ6859.
+
+  Production state checked 2026-12-03: torg 8355 "Manmeet Singh Jolly" is ACTIVE with 0 trucks and 0 drivers.
+  None of the 19 registration numbers (any torg, deleted or not) and none of the 14 driver phones (drivers or users) exist on prod,
+  so every row should be created fresh. PAN 8950 (AACCJ6021D) is VERIFIED on the torg; PAN 8714 is the torg's main PAN.
+
+  Order: 1 (expect no trucks), 2, wait about a minute, 3.
+  Drivers without a licence number stay UNVERIFIED on DL until one is added in the app.
+  Use the prod environment with your own adminStaticToken; never commit the token.
+}
