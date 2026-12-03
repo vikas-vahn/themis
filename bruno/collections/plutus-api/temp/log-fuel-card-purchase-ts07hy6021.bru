@@ -1,17 +1,17 @@
 meta {
-  name: POST /api/transactions/admin/fuel-card-purchase (trip 4760, TS07HY6021, staging)
+  name: POST /api/transactions/admin/fuel-card-purchase (card 541, trip 4760, TS07HY6021, staging)
   type: http
   seq: 20
 }
 
 post {
-  url: {{baseUrl}}/api/transactions/admin/fuel-card-purchase?fuelCardId={{fuelCardId}}&amount=1500&fuelPrice=92.50&transactionDate={{fuelPurchaseDate}}&transactionReferenceId={{fuelPurchaseRef}}
+  url: {{baseUrl}}/api/transactions/admin/fuel-card-purchase?fuelCardId=541&amount=1500&fuelPrice=92.50&transactionDate={{fuelPurchaseDate}}&transactionReferenceId={{fuelPurchaseRef}}
   body: json
   auth: bearer
 }
 
 params:query {
-  fuelCardId: {{fuelCardId}}
+  fuelCardId: 541
   amount: 1500
   fuelPrice: 92.50
   transactionDate: {{fuelPurchaseDate}}
@@ -30,50 +30,17 @@ body:json {
   {}
 }
 
-vars:pre-request {
-  fuelPurchaseTripId: 4760
-}
-
 script:pre-request {
   // Staging only: refuse to run anywhere else.
   const baseUrl = bru.interpolate("{{baseUrl}}");
   if (!baseUrl.includes("sapi.trucks-way.com")) {
     throw new Error("This request is for staging only; baseUrl is " + baseUrl + ". Nothing sent.");
   }
-  const headers = { Authorization: "Bearer " + bru.interpolate("{{adminStaticToken}}") };
-  const unwrap = r => {
-    const b = (r && r.data) || {};
-    if (b.success === false || r.status === 401 || b.statusCode === 401) {
-      throw new Error("Lookup failed (" + (b.statusCode || r.status) + "): " + (b.message || JSON.stringify(b)) +
-        ". Is adminStaticToken the staging admin token? Nothing sent.");
-    }
-    return b.data !== undefined && !Array.isArray(b) ? b.data : b;
-  };
-  const tripId = bru.getRequestVar("fuelPurchaseTripId");
-
-  // 1. The trip: its truck and driver. A purchase timed now links only to an IN_PROGRESS trip.
-  const trip = unwrap(await bru.sendRequest({ method: "GET", url: baseUrl + "/api/trips/v1/" + tripId, headers }));
-  if (trip.status !== "IN_PROGRESS") {
-    throw new Error("Trip " + tripId + " is " + trip.status + ", not IN_PROGRESS; a purchase timed now would not link to it. Nothing sent.");
-  }
-
-  // 2. The trip truck's fuel card, from the trip's company (default ACTIVE card first).
-  const cards = unwrap(await bru.sendRequest({ method: "GET", url: baseUrl + "/api/fuel-cards/torg/" + trip.ownerId, headers }));
-  const onTruck = (Array.isArray(cards) ? cards : []).filter(c => c.truckId === trip.truckId);
-  const card = onTruck.find(c => c.isDefault && c.status === "ACTIVE") || onTruck.find(c => c.status === "ACTIVE");
-  if (!card) {
-    throw new Error("No ACTIVE fuel card on trip " + tripId + "'s truck " + trip.truckId + " (torg " + trip.ownerId +
-      "). Create or move a card onto that truck first. Nothing sent.");
-  }
-  console.log("Trip " + tripId + ": truck " + trip.truckId + ", driver " + trip.driverId + ", torg " + trip.ownerId +
-    "; using " + card.provider + " card " + card.id + " (" + card.cardNumber + ", driver " + card.driverName + ")");
-
-  // 3. Now, as epoch millis: within 1 hour of now the server links the purchase to the IN_PROGRESS trip
-  //    of the card driver's current truck.
+  // Now, as epoch millis: within 1 hour of now the server links the purchase to the IN_PROGRESS trip
+  // of the card driver's current truck (driver 891 -> truck 810 -> trip 4760).
   const now = Date.now();
-  bru.setVar("fuelCardId", card.id);
   bru.setVar("fuelPurchaseDate", now);
-  bru.setVar("fuelPurchaseRef", "TEST-FUEL-" + card.id + "-" + now);
+  bru.setVar("fuelPurchaseRef", "TEST-FUEL-541-" + now);
 }
 
 tests {
@@ -83,24 +50,28 @@ tests {
 }
 
 docs {
-  Logs a ₹1,500 diesel purchase at ₹92.50/litre on the fuel card of trip 4760's truck (810, TS07HY6021, torg 315),
-  as if the driver swiped it at a pump, so it shows under fuel expenses on the trip-sheet review page. STAGING ONLY.
+  Logs a ₹1,500 diesel purchase at ₹92.50/litre (16.22 L) on fuel card 541, as if driver 891 swiped it at a pump,
+  so it shows under fuel expenses on trip 4760's trip-sheet review page
+  (fleet.trucks-way.com/trip-sheet/driver/891/review/4760). STAGING ONLY.
 
-  Change the trip in `vars:pre-request` (`fuelPurchaseTripId`) and the amount and price in the URL.
-  The pre-request script reads the trip (`GET /api/trips/v1/{id}`), refuses unless it is IN_PROGRESS, takes the
-  ACTIVE card on the trip's truck from `GET /api/fuel-cards/torg/{ownerId}`, and sets `fuelCardId`,
-  `fuelPurchaseDate` (now, epoch millis) and a unique `fuelPurchaseRef`. It refuses to run unless `baseUrl` is staging.
+  Staging data checked 2026-12-03:
+  - card 541: BPCL FC3000245266, ACTIVE, default, driver 891, mobile 9999996003, no truck on the card row
+    (BPCL cards follow the driver);
+  - driver 891 is on truck 810 (TS07HY6021, torg 315, mileage set);
+  - trip 4760: IN_PROGRESS on truck 810 with driver 891, departed 2026-12-03 11:53.
+  Card 552 (driver 761, truck 1066 TN28AJ6810) is the wrong card: transactions 57491, 57492, 57493 and 57496
+  (₹1,500 each) landed on it with no trip, and its ledger balance went to -6,000.
 
-  Why the trip's own card: `TransactionService.createFuelPurchaseTransaction` links a purchase timed within 1 hour
-  of now to the IN_PROGRESS trip of `card.driver.truck` (`TripDAO.findCurrentTripForTruck`). On 2026-12-03 card 552
-  (truck 1066, TN28AJ6810) was used: transaction 57491 was saved but linked to no trip, so the page did not show it.
+  How the trip is chosen (`TransactionService.createFuelPurchaseTransaction`): a purchase timed within 1 hour of now
+  links to the IN_PROGRESS trip of `card.driver.truck` (`TripDAO.findCurrentTripForTruck`). If trip 4760 is no longer
+  IN_PROGRESS, this request will save the purchase with no trip.
 
   Endpoint: `TransactionResource.recordFuelCardPurchaseTransaction` ("For testing purposes"), VAHN_ADMIN, query params
   only. It does not call IOCL or BPCL. It writes a `fuel_card_vendor_transactions` row (DIESEL, quantity =
   amount / fuelPrice), a completed FUEL_CARD_PURCHASE debit for the card's driver, truck and torg, a fuel-card ledger
-  entry that lowers the card's ledger balance (it can go negative), Vahn coins, and BPCL rewards on a BPCL card.
-  The page's fuel expense (FUEL_FULL) is built from the trip's linked purchases, and only appears when full fuel is
-  enabled for the trip, the trip has a distance and the truck has a mileage.
+  entry that lowers the card's ledger balance, Vahn coins, and BPCL rewards. The page's fuel expense (FUEL_FULL) is
+  built from the trip's linked purchases, and only appears when full fuel is enabled for the trip, the trip has a
+  distance and the truck has a mileage. Every run adds another purchase.
 
   Expect HTTP 200. Failures inside the purchase step are only logged on the server, so check the page afterwards.
 }
