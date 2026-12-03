@@ -1,0 +1,34 @@
+meta {
+  name: Verify PAN (Surepass, Cashfree fallback)
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/verification/pan/verify?panNumber={{panVerifyNumber}}
+  body: none
+  auth: bearer
+}
+
+params:query {
+  panNumber: {{panVerifyNumber}}
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  `VerificationResource.verifyPan` (ENG-1503). Read-only: returns the raw provider map, nothing is stored.
+  Surepass is asked first; when it returns no holder name the Cashfree Secure ID `POST /pan` runs once.
+  Success: `full_name` is set, and on the Cashfree path also `provider: CASHFREE`, `pan_number`, `category`,
+  `client_id`, `data`. Failure: `success: false` plus `error`.
+  Staging runs Surepass in test mode (only `panTestValues` succeed, others return a 422 error map), so most
+  PANs reach Cashfree. Staging Cashfree is the sandbox: `ABCPV1234D` -> JOHN DOE. Pass `panVerifyNumber` with
+  `--env-var panVerifyNumber=ABCPV1234D` and use only test/fake PANs, never real people's.
+  Uses `adminStaticToken`; pass it with `--env-var` if it is blank in the env file.
+}
