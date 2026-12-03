@@ -1,0 +1,34 @@
+meta {
+  name: 6 - POST /api/trucks/attach-to-pan (truck 9730 -> AHQPB0325C)
+  type: http
+  seq: 16
+}
+
+post {
+  url: {{baseUrl}}/api/trucks/attach-to-pan
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  {
+    "panNumber": "AHQPB0325C",
+    "truckIds": [9730]
+  }
+}
+
+docs {
+  Run first, after the SQL ~/.claude/knowledge/manual-db/2026-12-03-torg7800-move-pan6733-from-torg6535.sql
+  (moves PAN 6733 AHQPB0325C, phone 9053333715, from duplicate torg 6535 to torg 7800).
+  Moves only truck 9730 (MH10AW0128, driver 20351) onto PAN 6733 and queues its fuel card (IOCL first, BPCL fallback).
+  The queued job creates the IOCL customer once, with PAN AHQPB0325C and mobile 9053333715.
+  Expect HTTP 200 {"message": "Vehicles attached successfully", "count": 1}. Then wait a minute and run step 3.
+}

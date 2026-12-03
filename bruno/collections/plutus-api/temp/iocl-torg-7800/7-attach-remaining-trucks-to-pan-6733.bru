@@ -1,0 +1,33 @@
+meta {
+  name: 7 - POST /api/trucks/attach-to-pan (remaining trucks -> AHQPB0325C)
+  type: http
+  seq: 17
+}
+
+post {
+  url: {{baseUrl}}/api/trucks/attach-to-pan
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  {
+    "panNumber": "AHQPB0325C",
+    "truckIds": [9737, 9906, 9950, 9952, 10043, 10415, 10417, 10418, 10419, 10420, 10421, 10474]
+  }
+}
+
+docs {
+  Only after step 3 shows an ACTIVE IOCL card on truck 9730 (the IOCL customer on PAN 6733 exists).
+  Moves the other 12 trucks with a driver onto PAN 6733 and queues a card for each under that customer.
+  Truck 10416 (MH10DT9255) is left out: it has no driver, so it cannot get a card.
+  Expect HTTP 200 with "count": 12. Then wait a minute and run step 5; use the step 4 request of any truck still missing a card.
+}

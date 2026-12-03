@@ -4,22 +4,19 @@ meta {
 }
 
 docs {
-  One-off: IOCL truck fuel cards for every truck of torg 7800 (owner login ends 5551).
-  Production state checked 2026-12-02:
-  - 13 live trucks, all VERIFIED, all on PAN 8087 (VERIFIED, phone ends 3715). No IOCL customer, no IOCL card.
-  - 12 trucks have a driver; truck 10416 (MH10DT9255) has none, so it cannot get a card (HTTP 400). Assign a driver first.
-  - Drivers hold BPCL cards on their own phones; that does not block an IOCL card. No driver has an alternate phone,
-    so the endpoint clearing it loses nothing.
-  - Why it failed so far: on 2026-12-01 11:29 UTC the queued IOCL job for truck 10415 failed with
-    `Aadhaar.getAddressObject() is null`. IOCL customer creation reads the torg's most recently UPDATED Aadhaar
-    (`AadhaarDAO.findByTorgId`), which is 7234 (PENDING, no address, no DOB). 7229 is VERIFIED with DOB and a
-    full address (house line is filled, so no blank-Address1 problem like torg 8054).
+  One-off: IOCL truck fuel cards for every truck of torg 7800 (Anup Singh Bhatia).
+  2026-12-03: IOCL refuses PAN 8087 (AAKFR4028F, RAM CARRYING CORPORATION) and its phone 9991913715,
+  both already held at IOCL outside Vahn. Steps 1 and 2 are superseded; do not run them.
+  New route: PAN 6733 (AHQPB0325C, ANUPSINGH MANJEETSINGH BHATIA, phone 9053333715) from the duplicate torg 6535,
+  moved to torg 7800 by ~/.claude/knowledge/manual-db/2026-12-03-torg7800-move-pan6733-from-torg6535.sql.
+  Aadhaar 7229 (VERIFIED, full address) is the torg's latest live Aadhaar after 7234 was soft-deleted.
 
-  Order: 1, 2, wait, 3. If truck 10415 has an ACTIVE IOCL card, run every step 4 (one per truck), then 5.
-  Step 2 does one truck only so the IOCL customer is created once.
+  Order: SQL, 6, wait, 3. If truck 9730 has no ACTIVE IOCL card, run 4 (truck 9730) once and check 3 again.
+  Then 7, wait, 5. Use a step 4 request for any truck still missing a card.
   Stop conditions:
-  - Step 2 says the PAN or mobile already exists at IOCL: the PAN phone (ends 3715) is registered outside Vahn.
-    Same case as torgs 8417/8054; needs a different phone on pan_card 8087 via SQL. Do not run step 4.
-  - Step 2 returns 500 "Failed to create fuel card": the cause is in the plutus logs; fix it before step 4.
+  - IOCL says the PAN or mobile already exists: check the plutus logs and audit_logs_external first; if IOCL
+    created the customer but we never got its CustomerId (torg 8417 case), link it by SQL instead of retrying.
+  - HTTP 500 "Failed to create fuel card": the cause is in the plutus logs; fix it before step 7.
+  Truck 10416 (MH10DT9255) has no driver, so no card.
   Use the prod environment with your own adminStaticToken; never commit the token.
 }
