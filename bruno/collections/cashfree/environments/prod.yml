@@ -2,10 +2,10 @@ name: prod
 variables:
   - name: cashfreeBaseUrl
     value: https://api.cashfree.com/verification
-  - name: cashfreeClientId
-    value: "{{process.env.CASHFREE_PROD_CLIENT_ID}}"
-  - name: cashfreeClientSecret
-    value: "{{process.env.CASHFREE_PROD_CLIENT_SECRET}}"
+  - secret: true
+    name: cashfreeClientId
+  - secret: true
+    name: cashfreeClientSecret
   - name: cashfreeEnvFilePrefix
     value: CASHFREE_PROD
   - name: cashfreePublicKeyPath
