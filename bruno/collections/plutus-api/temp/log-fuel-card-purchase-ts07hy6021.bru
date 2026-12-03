@@ -1,0 +1,118 @@
+meta {
+  name: POST /api/transactions/admin/fuel-card-purchase (TS07HY6021, staging)
+  type: http
+  seq: 20
+}
+
+post {
+  url: {{baseUrl}}/api/transactions/admin/fuel-card-purchase?fuelCardId={{fuelCardId}}&amount={{fuelPurchaseAmount}}&fuelPrice={{fuelPurchasePrice}}&transactionDate={{fuelPurchaseDate}}&transactionReferenceId={{fuelPurchaseRef}}
+  body: json
+  auth: bearer
+}
+
+params:query {
+  fuelCardId: {{fuelCardId}}
+  amount: {{fuelPurchaseAmount}}
+  fuelPrice: {{fuelPurchasePrice}}
+  transactionDate: {{fuelPurchaseDate}}
+  transactionReferenceId: {{fuelPurchaseRef}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  {}
+}
+
+vars:pre-request {
+  fuelPurchaseRegistration: TS07HY6021
+  fuelPurchaseAmount: 5000
+  fuelPurchasePrice: 92.50
+}
+
+script:pre-request {
+  // Staging only: refuse to run anywhere else.
+  const baseUrl = bru.interpolate("{{baseUrl}}");
+  if (!baseUrl.includes("sapi.trucks-way.com")) {
+    throw new Error("This request is for staging only; baseUrl is " + baseUrl + ". Nothing sent.");
+  }
+  const token = bru.interpolate("{{adminStaticToken}}");
+  const headers = { Authorization: "Bearer " + token };
+  const reg = bru.getRequestVar("fuelPurchaseRegistration");
+
+  // 1. Find the truck and its torg by registration number.
+  const trucksRes = await bru.sendRequest({
+    method: "GET",
+    url: baseUrl + "/api/trucks/v2/admin/?registrationNumber=" + encodeURIComponent(reg) + "&take=5",
+    headers
+  });
+  const trucksBody = trucksRes.data || {};
+  if (trucksBody.statusCode === 401 || trucksRes.status === 401) {
+    throw new Error("401 looking up the truck: adminStaticToken is not the staging admin token. Nothing sent.");
+  }
+  const trucks = (trucksBody.data && trucksBody.data.data) || trucksBody.data || [];
+  const truck = (Array.isArray(trucks) ? trucks : []).find(
+    t => (t.registrationNumber || "").replace(/\s/g, "").toUpperCase() === reg
+  );
+  if (!truck) {
+    throw new Error("Truck " + reg + " not found on staging. Nothing sent.");
+  }
+
+  // 2. Find the truck's fuel card in its torg (default card first, then any ACTIVE one).
+  const cardsRes = await bru.sendRequest({
+    method: "GET",
+    url: baseUrl + "/api/fuel-cards/torg/" + truck.torgId,
+    headers
+  });
+  const cardsBody = cardsRes.data || {};
+  const cards = (Array.isArray(cardsBody) ? cardsBody : cardsBody.data || []).filter(
+    c => c.truckId === truck.id
+  );
+  const card =
+    cards.find(c => c.isDefault && c.status === "ACTIVE") ||
+    cards.find(c => c.status === "ACTIVE") ||
+    cards[0];
+  if (!card) {
+    throw new Error("No fuel card on truck " + reg + " (id " + truck.id + ", torg " + truck.torgId + "). Nothing sent.");
+  }
+  console.log("Truck " + reg + " id " + truck.id + ", torg " + truck.torgId +
+    "; using " + card.provider + " card " + card.id + " (" + card.status + ", default " + card.isDefault + ")");
+
+  bru.setVar("fuelCardId", card.id);
+  // Now, as epoch millis, so the purchase lands on the truck's current trip (matched only within 1 hour of now).
+  bru.setVar("fuelPurchaseDate", Date.now());
+  bru.setVar("fuelPurchaseRef", "TEST-FUEL-" + reg + "-" + Date.now());
+}
+
+tests {
+  test("HTTP 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+}
+
+docs {
+  Logs a fuel purchase on the fuel card of truck TS07HY6021, as if the driver swiped the card at a pump. STAGING ONLY.
+
+  Endpoint: `TransactionResource.recordFuelCardPurchaseTransaction` (plutus-java
+  `operations/controller/TransactionResource.java`, "For testing purposes"), VAHN_ADMIN, all inputs as query params.
+  It does not call IOCL or BPCL. `TransactionService.createFuelPurchaseTransaction`:
+  - writes a `fuel_card_vendor_transactions` row (DIESEL, quantity = amount / fuelPrice, points = 1% of amount);
+  - then `recordFuelCardPurchase`: a completed FUEL_CARD_PURCHASE debit transaction for the card's driver, truck and
+    torg (the driver's owner), attached to the truck's current trip when the date is within 1 hour of now; a fuel-card
+    ledger entry that lowers the card's ledger balance by the amount; Vahn coins, plus BPCL rewards on a BPCL card.
+  The card must have a driver: without one the torg is null and the purchase step fails (logged only).
+
+  The pre-request script looks up the truck with `GET /api/trucks/v2/admin/?registrationNumber=`, then its card
+  with `GET /api/fuel-cards/torg/{torgId}` (default ACTIVE card first), and sets `fuelCardId`,
+  `fuelPurchaseDate` (now, epoch millis) and a unique `fuelPurchaseRef`. It refuses to run unless `baseUrl` is staging.
+  Change the amount (₹) and price (₹/litre) in `vars:pre-request`; `fuelPrice` must not be 0 (it divides by it).
+
+  Expect HTTP 200 with an empty body. Failures inside the purchase step are only logged on the server
+  (the vendor row is still saved), so check the card's transactions afterwards: `GET /api/fuel-cards/{fuelCardId}/transactions`.
+}
