@@ -1,0 +1,45 @@
+meta {
+  name: POST /api/pan/torg/8355/additional (AACCJ6021D)
+  type: http
+  seq: 30
+}
+
+post {
+  url: {{baseUrl}}/api/pan/torg/:torgId/additional
+  body: json
+  auth: bearer
+}
+
+params:path {
+  torgId: 8355
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  {
+    "panNumber": "AACCJ6021D",
+    "holderName": "Manmeet Singh Jolly",
+    "phone": "9811034143",
+    "isSoleProprietor": false,
+    "businessName": ""
+  }
+}
+
+docs {
+  Torg 8355 (Manmeet Singh Jolly): add company PAN AACCJ6021D with the same phone as the existing PAN 8714 (AACPJ3442M).
+  `PANCardResource.createAdditionalPANCard` (plutus-java `onboarding/controller/PANCardResource.java:452`), called as VAHN_ADMIN.
+  Verifies the PAN with Surepass in the same call (a paid provider call); the holder name is replaced by the
+  name Surepass returns, so the value sent only has to be non-blank.
+  - Run the SQL first: ~/.claude/knowledge/manual-db/2026-12-03-torg8355-pan8714-free-phone.sql clears the phone from
+    PAN 8714. Without it this call gets HTTP 400 "PAN card already exists for this phone number".
+  - Expect HTTP 201 with `status: VERIFIED`. Errors are HTTP 400 with a plain-string message.
+  - The phone becomes the IOCL customer mobile when the first IOCL card is created for a truck on this PAN.
+  Next step, if needed: move trucks onto the new PAN with `temp/attach-trucks-to-pan.bru`.
+}
