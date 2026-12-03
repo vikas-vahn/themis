@@ -1,0 +1,57 @@
+meta {
+  name: Add funds to 9632580741 (torg 141)
+  type: http
+  seq: 21
+}
+
+post {
+  url: {{baseUrl}}/api/ecollect/notify
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{process.env.PLUTUS_API_ECOLLECT_BEARER_TOKEN}}
+}
+
+body:json {
+  {
+    "notify": {
+      "customer_code": "VAHN",
+      "bene_account_no": "11VAHN9632580741",
+      "bene_account_ifsc": "YESB0CMSNOC",
+      "bene_full_name": "Themis Test",
+      "transfer_type": "IMPS",
+      "transfer_unique_no": "{{plutusApiEcollectTransferNo}}",
+      "transfer_timestamp": "{{plutusApiEcollectTimestamp}}",
+      "transfer_ccy": "INR",
+      "transfer_amt": 50000,
+      "attempt_no": 1,
+      "status": "CREDITED",
+      "credited_at": "{{plutusApiEcollectTimestamp}}"
+    }
+  }
+}
+
+script:pre-request {
+  // Each run needs a new transfer number: a repeated one credits nothing and returns 500.
+  const now = Date.now();
+  const ist = new Date(now + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 19).replace("T", " ");
+  bru.setVar("plutusApiEcollectTransferNo", "THEMIS" + now);
+  bru.setVar("plutusApiEcollectTimestamp", ist);
+}
+
+assert {
+  res.status: eq 200
+  res.body.notifyResult.result: eq ok
+}
+
+docs {
+  Staging only. Credits the wallet of torg 141 (ABC transport pvt ltd, admin 9632580741) through its virtual account
+  11VAHN9632580741, the same way the bank's deposit webhook does. Change `transfer_amt` before sending; every send
+  credits again (new transfer number each run). See ecollect/add-funds-to-wallet.bru for side effects and errors.
+}
