@@ -1,0 +1,41 @@
+info:
+  name: verify-pan
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{cashfreeBaseUrl}}/pan"
+  body:
+    type: json
+    data: |-
+      {
+        "pan": "{{cashfreePan}}"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("PAN is valid with a registered name", function () {
+          const body = res.getBody() || {};
+          expect(body.valid, JSON.stringify(body)).to.equal(true);
+          expect(body.registered_name).to.be.a("string").and.not.empty;
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  `POST /pan`: the synchronous PAN check plutus-java uses as the fallback when Surepass `pan/pan`
+  gives no holder name (ENG-1503). Body `{pan}` only (no `verification_id`; `name` is optional).
+  Sandbox (2026-12-01): 200 `{pan, type, reference_id, name_provided, registered_name, father_name,
+  valid: true, message}`. An unknown PAN is still HTTP 200 with `valid: false, message: "Invalid PAN"`;
+  a malformed one is 400 `validation_error` / `pan_length_short`.
+  plutus mapping (`CashfreeClient.toFlatPan`): full_name ← `registered_name`, pan_number ← `pan`,
+  category ← `type`, client_id ← `reference_id`.
+  Prod sends a real PAN and is billed: set `CASHFREE_PROD_PAN` in the collection `.env`.

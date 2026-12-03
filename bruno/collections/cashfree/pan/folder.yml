@@ -4,8 +4,11 @@ info:
 
 docs:
   content: |-
-    PAN 360 (`POST /pan/advance`): PAN holder's DOB, gender and split address. Evaluated in Dec 2026
+    01 PAN 360 (`POST /pan/advance`): PAN holder's DOB, gender and split address. Evaluated in Dec 2026
     as a non-Aadhaar KYC source for IOCL fuel-card customer creation (DOB + address). plutus-java does
-    not call it. Each prod call is billed and sends a real PAN to Cashfree: set the PAN in `.env`
+    not call it.
+
+    02 verify PAN (`POST /pan`): the sync check plutus-java calls when Surepass PAN verification fails
+    (ENG-1503). Each prod call is billed and sends a real PAN to Cashfree: set the PAN in `.env`
     (`CASHFREE_PROD_PAN`), never in this file.
   type: text/markdown
