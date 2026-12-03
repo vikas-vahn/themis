@@ -30,16 +30,25 @@ body:json {
   {}
 }
 
+vars:pre-request {
+  fuelPurchaseAt: 
+}
+
 script:pre-request {
   // Staging only: refuse to run anywhere else.
   const baseUrl = bru.interpolate("{{baseUrl}}");
   if (!baseUrl.includes("sapi.trucks-way.com")) {
     throw new Error("This request is for staging only; baseUrl is " + baseUrl + ". Nothing sent.");
   }
-  // Now, as epoch millis, so the purchase lands on the truck's current trip (matched only within 1 hour of now).
-  const now = Date.now();
-  bru.setVar("fuelPurchaseDate", now);
-  bru.setVar("fuelPurchaseRef", "TEST-FUEL-552-" + now);
+  // fuelPurchaseAt blank = now (lands on the truck's IN_PROGRESS trip). Set it to IST local time
+  // "yyyy-MM-ddTHH:mm:ss" to backdate the purchase into a finished trip's departure-arrival window.
+  const at = (bru.getRequestVar("fuelPurchaseAt") || "").toString().trim();
+  const when = at ? new Date(at + "+05:30").getTime() : Date.now();
+  if (Number.isNaN(when)) {
+    throw new Error("fuelPurchaseAt must be yyyy-MM-ddTHH:mm:ss (IST); got " + at + ". Nothing sent.");
+  }
+  bru.setVar("fuelPurchaseDate", when);
+  bru.setVar("fuelPurchaseRef", "TEST-FUEL-552-" + Date.now());
 }
 
 tests {
@@ -64,7 +73,15 @@ docs {
     ledger entry that lowers the card's ledger balance by the amount; Vahn coins and BPCL rewards.
   The card must have a driver: without one the torg is null and the purchase step fails (logged only).
 
-  The pre-request script sets `fuelPurchaseDate` (now, epoch millis) and a unique `fuelPurchaseRef`, and refuses to
+  Which trip it lands on (`TransactionService.createFuelPurchaseTransaction`, `TripDAO`):
+  - purchase time within 1 hour of now: the IN_PROGRESS trip of the driver's current truck, if any;
+  - otherwise: the card driver's trip whose departure <= time <= arrival (or IN_PROGRESS with no arrival),
+    and only if that trip's truck is the driver's current truck.
+  A completed trip (e.g. one under trip-sheet review) needs `fuelPurchaseAt` set inside its window, more than 1 hour ago.
+  The trip page's FUEL_FULL expense is built from the trip's linked FUEL_CARD_PURCHASE transactions, and only shows
+  when full fuel is enabled and the trip has a distance and the truck has a mileage.
+
+  The pre-request script sets `fuelPurchaseDate` (from `fuelPurchaseAt`, else now; epoch millis) and a unique `fuelPurchaseRef`, and refuses to
   run unless `baseUrl` is staging. Change `amount` and `fuelPrice` in the URL; `fuelPrice` must not be 0.
 
   Expect HTTP 200 with an empty body. Failures inside the purchase step are only logged on the server
