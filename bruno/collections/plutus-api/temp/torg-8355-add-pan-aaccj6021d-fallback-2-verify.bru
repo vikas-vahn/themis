@@ -1,0 +1,34 @@
+meta {
+  name: Fallback 2 - PUT /api/pan/{id}/verify (torg 8355, AACCJ6021D)
+  type: http
+  seq: 32
+}
+
+put {
+  url: {{baseUrl}}/api/pan/:id/verify
+  body: json
+  auth: bearer
+}
+
+params:path {
+  id: 
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  {}
+}
+
+docs {
+  Step 2 of the fallback: set `id` to the PAN id fallback 1 returned.
+  `PANCardResource` PUT /{id}/verify -> `PANCardService.markAsVerified`, VAHN_ADMIN only.
+  Marks the PAN VERIFIED on the admin's say-so. There is no provider call, so check the PAN card document first.
+  Expect HTTP 200 with `status: VERIFIED`.
+}

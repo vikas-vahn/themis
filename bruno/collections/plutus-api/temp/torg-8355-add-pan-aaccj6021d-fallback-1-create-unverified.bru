@@ -1,0 +1,44 @@
+meta {
+  name: Fallback 1 - POST /api/pan/without-verification (torg 8355, AACCJ6021D)
+  type: http
+  seq: 31
+}
+
+post {
+  url: {{baseUrl}}/api/pan/without-verification
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  {
+    "torgId": 8355,
+    "panNumber": "AACCJ6021D",
+    "holderName": "Manmeet Singh Jolly",
+    "phone": "9811034143",
+    "isSoleProprietor": false,
+    "businessName": ""
+  }
+}
+
+docs {
+  Use only if `torg-8355-add-pan-aaccj6021d.bru` keeps failing because Surepass is down
+  (2026-12-03: "SUREPASS: Server Error", log 3da2903e-96a0-4b16-92e5-dd9c4d23d199).
+  `PANCardResource.createPANCardWithoutVerification` -> `PANCardService.createPANCardWithoutVerification`, called as VAHN_ADMIN, without `?additional`.
+  - No provider call. Creates the PAN as PENDING and links it to torg 8355 from `torgId` in the body. torgs.pan_card_id
+    stays 8714 because it is already set.
+  - This path has no duplicate-phone check, so it works even if PAN 8714 still holds the phone. Don't create a second
+    PAN with this phone, though, because the by-phone lookup then finds two rows and fails.
+  - Unlike the verified path, the holder name is NOT replaced by the provider's name. Set `holderName` to the company
+    name printed on the PAN card before sending.
+  - It records a consent row against the admin user, as torg 8054's PAN 8747 did.
+  Expect HTTP 201. Copy the returned `id` into fallback 2.
+}
