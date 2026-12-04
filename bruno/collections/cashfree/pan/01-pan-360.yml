@@ -6,6 +6,15 @@ info:
 http:
   method: POST
   url: "{{cashfreeBaseUrl}}/pan/advance"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: x-client-id
+      value: "{{cashfreeClientId}}"
+    - name: x-client-secret
+      value: "{{cashfreeClientSecret}}"
+    - name: x-api-version
+      value: "{{cashfreeApiVersion}}"
   body:
     type: json
     data: |-
@@ -16,6 +25,34 @@ http:
 
 runtime:
   scripts:
+    - type: before-request
+      code: |-
+        // 2FA: x-cf-signature = base64(RSA-OAEP-SHA1("<clientId>.<unix seconds>")), fresh per request
+        // (valid ~5 min). The public key is a one-line string: the `cashfreePublicKey` env var (Bruno
+        // secret var), else .env <cashfreeEnvFilePrefix>_PUBLIC_KEY. Bare base64, or a PEM with
+        // literal \n, both work. When neither is set, the collection's key-file signing
+        // (cashfreePublicKeyPath) is left as it is.
+        // Needs Node's crypto, so run with --sandbox=developer (Bruno app: Developer Mode).
+        const prefix = bru.getEnvVar("cashfreeEnvFilePrefix");
+        let key = bru.interpolate(bru.getEnvVar("cashfreePublicKey") || "")
+          || (prefix ? bru.getProcessEnv(prefix + "_PUBLIC_KEY") || "" : "");
+        key = String(key).trim().replace(/^["']|["']$/g, "").replace(/\\n/g, "\n");
+        if (key) {
+          if (!key.includes("BEGIN PUBLIC KEY")) {
+            const b64 = key.replace(/\s+/g, "");
+            key = "-----BEGIN PUBLIC KEY-----\n" + b64.match(/.{1,64}/g).join("\n") + "\n-----END PUBLIC KEY-----\n";
+          }
+          const clientId = bru.getVar("cashfreeClientId") || bru.interpolate(bru.getEnvVar("cashfreeClientId") || "");
+          if (!clientId) {
+            throw new Error("cashfreeClientId is empty: set the secret var or .env " + prefix + "_CLIENT_ID");
+          }
+          const crypto = require("crypto");
+          const signature = crypto.publicEncrypt(
+            { key, padding: crypto.constants.RSA_PKCS1_OAEP_PADDING, oaepHash: "sha1" },
+            Buffer.from(clientId + "." + Math.floor(Date.now() / 1000))
+          ).toString("base64");
+          req.setHeader("x-cf-signature", signature);
+        }
     - type: tests
       code: |-
         // What IOCL customer creation would need: DOB + address split into street/city/state/pincode.
@@ -63,6 +100,12 @@ docs: |-
 
   IOCL mapping: DOB ← `date_of_birth` (to `dd/MM/yyyy`), Address1 ← `address.street`/`full_address`,
   City ← `address.city`, State ← `address.state`, Pincode ← `address.pincode`.
+
+  Auth: `x-client-id`, `x-client-secret` and `x-api-version` headers, plus `x-cf-signature` signed
+  in this request's pre-request script from a one-line public key. Paste the key into the
+  `cashfreePublicKey` secret var of the environment (bare base64 without the BEGIN/END lines, or a PEM
+  with literal `\n`), or put it in `.env` as `CASHFREE_SANDBOX_PUBLIC_KEY` / `CASHFREE_PROD_PUBLIC_KEY`.
+  Run with `--sandbox=developer` (Bruno app: Developer Mode).
 
   Prod: set `CASHFREE_PROD_CLIENT_ID`, `CASHFREE_PROD_CLIENT_SECRET` and `CASHFREE_PROD_PAN` in the
   collection `.env`. The console line "PAN 360 fields filled" shows which fields came back without

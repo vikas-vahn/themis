@@ -8,6 +8,8 @@ variables:
     name: cashfreeClientSecret
   - name: cashfreeEnvFilePrefix
     value: CASHFREE_SANDBOX
+  - secret: true
+    name: cashfreePublicKey
   - name: cashfreePublicKeyPath
     value: "{{process.env.CASHFREE_SANDBOX_PUBLIC_KEY_PATH}}"
   - name: cashfreeApiVersion
