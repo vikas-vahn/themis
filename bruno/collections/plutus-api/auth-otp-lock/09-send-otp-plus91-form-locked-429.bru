@@ -1,0 +1,31 @@
+meta {
+  name: send-otp with +91 form shares the lock: 429
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/api/auth/send-otp
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "phone": "+91{{plutusApiOtpLockPhone}}"
+  }
+}
+
+assert {
+  res.status: eq 429
+  res.body.statusCode: eq 429
+  res.body.message: matches ^Too many incorrect attempts
+}
+
+docs {
+  The lock key uses the normalised number, so the +91 form of the same phone is locked too.
+}

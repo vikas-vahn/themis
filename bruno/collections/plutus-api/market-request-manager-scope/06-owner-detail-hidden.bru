@@ -1,0 +1,25 @@
+meta {
+  name: Owner: detail of the hidden request is allowed
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/market-trips/{{plutusApiMarketScopeHiddenId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusApiMarketScopeOwnerToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.data.id: isNumber
+}
+
+docs {
+  The owner can still open it.
+}

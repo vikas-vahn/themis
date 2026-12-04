@@ -1,0 +1,38 @@
+meta {
+  name: Manager: inbound list (managed trucks only)
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/market-trips/inbound
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusApiMarketScopeManagerToken}}
+}
+
+script:post-response {
+  bru.setVar("plutusApiMarketScopeManagerIds", res.body.data.map(r => r.id));
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+}
+
+tests {
+  test("manager list is a strict subset of the owner list", function () {
+    const owner = bru.getVar("plutusApiMarketScopeOwnerRows");
+    const mine = res.body.data.map(r => r.id);
+    const ownerIds = owner.map(r => r.id);
+    mine.forEach(id => expect(ownerIds).to.include(id));
+    expect(mine.length).to.be.below(ownerIds.length);
+  });
+}
+
+docs {
+  Manager gets a subset of the owner's rows. Keeps the ids in runtime var plutusApiMarketScopeManagerIds.
+}

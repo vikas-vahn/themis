@@ -1,0 +1,25 @@
+meta {
+  name: Manager: detail of the hidden request is refused
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/api/market-trips/{{plutusApiMarketScopeHiddenId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusApiMarketScopeManagerToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 403
+  res.body.success: eq false
+}
+
+docs {
+  GET /api/market-trips/{id} returns 403 'Not authorized to view this request' for an unmanaged truck (HTTP 200, body statusCode 403 through ApiResponseFilter).
+}

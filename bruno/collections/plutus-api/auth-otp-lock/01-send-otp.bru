@@ -1,0 +1,31 @@
+meta {
+  name: Send OTP to the throwaway number
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/auth/send-otp
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "phone": "{{plutusApiOtpLockPhone}}"
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+}
+
+docs {
+  Stores an OTP for the throwaway number. Wrong guesses are only counted while an OTP is stored.
+}

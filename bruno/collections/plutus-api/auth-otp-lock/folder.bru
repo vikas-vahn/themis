@@ -1,0 +1,16 @@
+meta {
+  name: auth-otp-lock
+}
+
+docs {
+  Login OTP lock (MBT-1196): after 5 wrong guesses on POST /api/auth/verify-otp the phone is locked for 30 minutes
+  (Redis key otp_lock:signup:<normalised phone>). While locked, verify-otp refuses every OTP including the static
+  one, and send-otp answers HTTP 429. Code: common/auth/OtpService.java, common/controller/AuthResource.java.
+  On staging the SIGNUP lock is enforced even though otp_rate_limit_enforce=false.
+
+  Uses a throwaway number (`plutusApiOtpLockPhone`, a 9000000xxx number with no user) that must never be a real
+  person's. The lock lasts 30 minutes and cannot be cleared, so a second run needs a fresh number:
+  `--env-var plutusApiOtpLockPhone=90000000NN`. Staging has selective_otp_enabled, so no SMS goes to a number
+  outside the allow list. Run the folder in order: `npx @usebruno/cli run bruno/collections/plutus-api/auth-otp-lock --env staging`.
+  Never point this at a customer or driver number.
+}

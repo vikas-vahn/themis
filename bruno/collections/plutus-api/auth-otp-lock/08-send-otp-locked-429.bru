@@ -1,0 +1,32 @@
+meta {
+  name: send-otp while locked: 429
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/api/auth/send-otp
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "phone": "{{plutusApiOtpLockPhone}}"
+  }
+}
+
+assert {
+  res.status: eq 429
+  res.body.statusCode: eq 429
+  res.body.success: eq false
+  res.body.message: matches ^Too many incorrect attempts\. Please try again in \d+ minutes?\.$
+}
+
+docs {
+  send-otp is refused with HTTP 429 and the same message, and no OTP is sent.
+}

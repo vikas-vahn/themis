@@ -1,0 +1,33 @@
+meta {
+  name: Wrong OTP, attempt 3 of 5
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/auth/verify-otp
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "phone": "{{plutusApiOtpLockPhone}}",
+    "otp": "111113"
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 400
+  res.body.success: eq false
+  res.body.message: eq Invalid OTP
+}
+
+docs {
+  Wrong guess 3: HTTP 200, body statusCode 400, message Invalid OTP.
+}

@@ -1,0 +1,28 @@
+meta {
+  name: Owner: inbound list (everything)
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/market-trips/inbound
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusApiMarketScopeOwnerToken}}
+}
+
+script:post-response {
+  bru.setVar("plutusApiMarketScopeOwnerRows", res.body.data.map(r => ({id: r.id, status: r.status, reg: r.truckRegistrationNumber, owner: r.ownerTorgId, by: r.initiatedBy})));
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+}
+
+docs {
+  Owner sees all the company's inbound requests. Keeps the rows in runtime var plutusApiMarketScopeOwnerRows.
+}

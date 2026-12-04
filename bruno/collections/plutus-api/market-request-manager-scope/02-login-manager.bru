@@ -1,0 +1,36 @@
+meta {
+  name: Log in as the torg 141 manager
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/auth/verify-otp
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "phone": "{{plutusApiHomeRevampManagerPhone}}",
+    "otp": "{{plutusApiMarketScopeOtp}}"
+  }
+}
+
+script:post-response {
+  bru.setVar("plutusApiMarketScopeManagerToken", res.body.data.accessToken);
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.data.accessToken: isString
+}
+
+docs {
+  Staging OTP is 776677. Keeps the token in runtime var plutusApiMarketScopeManagerToken (not written to the env file).
+}

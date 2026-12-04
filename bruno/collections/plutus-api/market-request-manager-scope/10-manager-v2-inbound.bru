@@ -1,0 +1,35 @@
+meta {
+  name: Manager: v2 inbound page is narrowed
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{baseUrl}}/api/market-trips/v2/inbound?skip=0&take=100
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusApiMarketScopeManagerToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+}
+
+tests {
+  test("v2 total matches the manager's v1 list and is below the owner's", function () {
+    const e = res.body.data;
+    const mine = bru.getVar("plutusApiMarketScopeManagerIds");
+    expect(e.total).to.equal(mine.length);
+    expect(e.data.length).to.be.at.most(100);
+    const owner = bru.getVar("plutusApiMarketScopeOwnerRows").length;
+    expect(e.total).to.be.below(owner);
+  });
+}
+
+docs {
+  v2 total equals the manager's v1 list length and is below the owner's total (the hidden requests are excluded from the count).
+}

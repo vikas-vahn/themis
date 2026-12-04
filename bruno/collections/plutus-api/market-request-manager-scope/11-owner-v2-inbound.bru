@@ -1,0 +1,30 @@
+meta {
+  name: Owner: v2 inbound page is unchanged
+  type: http
+  seq: 11
+}
+
+get {
+  url: {{baseUrl}}/api/market-trips/v2/inbound?skip=0&take=100
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusApiMarketScopeOwnerToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+}
+
+tests {
+  test("v2 total matches the owner's v1 list", function () {
+    expect(res.body.data.total).to.equal(bru.getVar("plutusApiMarketScopeOwnerRows").length);
+  });
+}
+
+docs {
+  v2 total equals the owner's v1 list length.
+}

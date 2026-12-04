@@ -1,0 +1,33 @@
+meta {
+  name: Wrong OTP, attempt 5: phone locked
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/auth/verify-otp
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "phone": "{{plutusApiOtpLockPhone}}",
+    "otp": "111115"
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 400
+  res.body.success: eq false
+  res.body.message: matches ^Too many incorrect attempts\. Please try again in (29|30) minutes?\.$
+}
+
+docs {
+  The 5th wrong guess destroys the OTP and locks the phone: message 'Too many incorrect attempts. Please try again in 30 minutes.'
+}

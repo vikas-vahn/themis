@@ -1,0 +1,17 @@
+meta {
+  name: market-request-manager-scope
+}
+
+docs {
+  MBT-1286: a TRUCK_MANAGER only sees and answers inbound market trip requests for trucks linked to them
+  (truck_managers). The owner (TORG_ADMIN) still sees everything. Code: operations/controller/MarketTripResource.java,
+  operations/service/MarketTripService.java, common/repository/MarketTripRequestDAO.java.
+
+  Staging data: torg 141 (ABC transport), owner `plutusApiMarketScopeOwnerPhone`, manager
+  `plutusApiHomeRevampManagerPhone` (manages all but a few of the torg's trucks). Step 03 and 04 compare the lists;
+  step 05 picks a request on a truck the manager does not manage from the difference. Read-only, except 08 and 09,
+  which are refused before any state change and skip themselves unless step 05 found a PENDING request on an
+  unmanaged truck (approve and reject check PENDING status first, so a non-PENDING request would only show the
+  status error). Never run approve or reject on a request on a managed truck.
+  Run in order: `npx @usebruno/cli run bruno/collections/plutus-api/market-request-manager-scope --env staging`.
+}

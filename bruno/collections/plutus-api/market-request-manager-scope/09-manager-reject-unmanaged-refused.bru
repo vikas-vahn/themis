@@ -1,0 +1,39 @@
+meta {
+  name: Manager: reject on an unmanaged truck is refused
+  type: http
+  seq: 9
+}
+
+put {
+  url: {{baseUrl}}/api/market-trips/{{plutusApiMarketScopeHiddenPendingId}}/reject
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusApiMarketScopeManagerToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {}
+}
+
+script:pre-request {
+  if (!bru.getVar("plutusApiMarketScopeHiddenPendingId")) {
+    bru.runner.skipRequest();
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 400
+  res.body.message: eq Not authorized to reject this request
+}
+
+docs {
+  Skips itself unless step 05 found a PENDING request on an unmanaged truck. Refused before the PIN check.
+}

@@ -1,0 +1,37 @@
+meta {
+  name: Find a request on a truck the manager does not manage
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/market-trips/inbound
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusApiMarketScopeOwnerToken}}
+}
+
+script:post-response {
+  const mine = bru.getVar("plutusApiMarketScopeManagerIds") || [];
+  const hidden = res.body.data.filter(r => !mine.includes(r.id));
+  bru.setVar("plutusApiMarketScopeHiddenId", hidden.length ? hidden[0].id : "");
+  const pending = hidden.find(r => r.status === "PENDING");
+  bru.setVar("plutusApiMarketScopeHiddenPendingId", pending ? pending.id : "");
+}
+
+assert {
+  res.status: eq 200
+}
+
+tests {
+  test("at least one request is hidden from the manager", function () {
+    expect(bru.getVar("plutusApiMarketScopeHiddenId")).to.not.equal("");
+  });
+}
+
+docs {
+  Hidden = in the owner's list, not in the manager's, on one of the company's trucks (a hirer's request). Sets runtime vars plutusApiMarketScopeHiddenId and plutusApiMarketScopeHiddenPendingId (a hidden PENDING one, if any).
+}
