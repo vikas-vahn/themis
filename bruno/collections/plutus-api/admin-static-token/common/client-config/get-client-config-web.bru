@@ -1,0 +1,57 @@
+meta {
+  name: GET /api/v1/client/config (web, torg)
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{baseUrl}}/api/v1/client/config?os=web&appVersion=1.0.0&torgId={{torgId}}
+  body: none
+  auth: bearer
+}
+
+params:query {
+  os: web
+  appVersion: 1.0.0
+  torgId: {{torgId}}
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+script:post-response {
+  const d = res.body && res.body.data;
+  if (d) {
+    const on = d.fastagRazorpayEnabled === true && !(d.disabledFeatures || []).includes("FASTAG_RAZORPAY");
+    console.log("row " + d.id + " | FASTAG_RAZORPAY on web: " + (on ? "ENABLED" : "DISABLED"));
+    console.log("disabledFeatures: " + JSON.stringify(d.disabledFeatures));
+  }
+}
+
+tests {
+  test("200 with a disabledFeatures list", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.data.disabledFeatures).to.be.an("array");
+  });
+}
+
+docs {
+  The exact request the perseus web app sends for its feature flags (`src/hooks/useAppConfig.ts`, perseus PR #742): `os=web`, `appVersion=1.0.0` (`CLIENT_CONFIG_APP_VERSION`), the torg's id, and no `appName`, which plutus reads as `fleet`.
+
+  `ClientConfigResource.getClientConfig` in plutus-java `src/main/java/com/vahn/plutus/common/controller/ClientConfigResource.java`.
+  Roles: any caller. A VAHN_ADMIN must pass `torgId`; any other role gets its own torg, whatever `torgId` says.
+  Risk: read.
+
+  The response `data.disabledFeatures` is the final, torg-scoped list: the matched row's list, minus the torg's `enabled_features`, plus the torg's `disabled_features`. A key in it means the feature is OFF for that torg.
+
+  FASTAG_RAZORPAY is on for web only when `fastagRazorpayEnabled` is `true` and `disabledFeatures` doesn't list it (perseus `useIsFastagRazorpayOn`). It's off for every torg when any client_config row, or the default config, lists it, unless the torg's `enabled_features` has it.
+
+  Change `torgId` in the env (or with `--env-var torgId=<id>`) to check another torg.
+
+  curl:
+  ```
+  curl -s -H "Authorization: Bearer $ADMIN_STATIC_TOKEN" \
+    "https://sapi.trucks-way.com/api/v1/client/config?os=web&appVersion=1.0.0&torgId=315"
+  ```
+}
