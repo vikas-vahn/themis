@@ -1,0 +1,36 @@
+meta {
+  name: 6 - HOLD - POST bank account: Himachal (driver 17896)
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/bank-accounts
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  {
+    "driverId": 17896,
+    "beneficiaryName": "HIMACHAL SIROHI",
+    "accountNumber": "2050000100152400",
+    "accountType": "SAVINGS",
+    "ifscCode": "PUNB0205000",
+    "bankName": "Punjab National Bank"
+  }
+}
+
+docs {
+  `BankAccountResource.createBankAccount` (plutus-java `onboarding/controller/BankAccountResource.java:262`), as VAHN_ADMIN. Risk: write, prod.
+  Driver 17896 (HIMACHAL, on DL1LAN7083, torg 5414). HOLD: confirm the account number (16th digit). IFSC is PNB, Bhainsorli (Bulandshahr).
+  Expect 201 with status VERIFIED. AWAITING_ID_PROOF or verificationFailed: see the folder docs.
+}

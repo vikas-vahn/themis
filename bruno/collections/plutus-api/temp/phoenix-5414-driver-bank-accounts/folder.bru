@@ -1,0 +1,35 @@
+meta {
+  name: phoenix-5414-driver-bank-accounts (PHOENIX INDIA VALUE CHAIN)
+  seq: 24
+}
+
+docs {
+  One-off: add driver bank accounts for torg 5414 "PHOENIX INDIA VALUE CHAIN", from the customer's WhatsApp sheet (2026-12-04).
+  Each request is `POST /api/bank-accounts` as VAHN_ADMIN with `driverId` and no `torgId`, so the account is linked to the driver.
+
+  Production state checked 2026-12-04: drivers 17892, 17893, 17894, 17802, 17803, 17805 and 17896 belong to torg 5414,
+  are AVAILABLE and not deleted, and have no bank accounts. None of the 9 account numbers exists in bank_accounts.
+
+  What the call does: Surepass checks the account right away, and the bank's account-holder name is matched against the
+  DRIVER'S NAME ON RECORD (not the beneficiaryName in the body), threshold 0.70.
+  - status VERIFIED: done.
+  - status AWAITING_ID_PROOF: the names don't match. Check the name, then verify by hand with
+    `PUT /api/bank-accounts/{id}/verify?verificationNotes=...` (no userId for a driver account).
+  - verificationFailed true, status PENDING: Surepass couldn't check it (often a wrong account number).
+  Verifying a driver's account soft-deletes that driver's other unverified accounts.
+
+  Ready (1-3): Bhupender, Prince, Deepak. Run them, then 9 to read back.
+
+  hold-confirm-first/: Sumeet, Mohit, Himachal. Their 16-digit PNB account numbers all end in 0, which is what Excel
+  does to numbers longer than 15 digits (it zeroes the 16th). Get the exact numbers as text from the customer first.
+
+  Not added:
+  - Parveen (driver 17805): IFSC on the sheet is "6056030855", which isn't an IFSC. Account 054410215419.
+  - Subhash (7838203912) and Parvesh (9258041984): no driver with that phone on prod. Their sheet vehicles DL1LAM4801 and
+    DL1LAN7083 have other drivers (MUSTAFA 17935 and HIMACHAL 17896).
+  Vehicle notes from the sheet that don't match prod: Prince is on DL1LAN0852 (not DL1LAN7445), Deepak on DL1LAR5858
+  (UP14TT2684 is deleted), Himachal on DL1LAN7083 (UP14TT3331 doesn't exist). Phones matched exactly, so the driver ids hold.
+
+  Sheet account numbers shown as "0,5691..." were read as a leading zero: 056910140286 (IPPB, 12 digits).
+  Use the prod environment with your own adminStaticToken; never commit the token.
+}

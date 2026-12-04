@@ -1,0 +1,10 @@
+meta {
+  name: hold-confirm-first
+  seq: 10
+}
+
+docs {
+  Do not run until the account numbers are confirmed. Each 16-digit PNB number on the sheet ends in 0, which is how Excel
+  corrupts numbers longer than 15 digits. A wrong number fails Surepass at best and points at someone else's account at worst.
+  Replace accountNumber with the confirmed value, then run.
+}

@@ -1,0 +1,25 @@
+meta {
+  name: 9 - GET /api/bank-accounts/list (one driver, after)
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{baseUrl}}/api/bank-accounts/list?driverId=17892&limit=20
+  body: none
+  auth: bearer
+}
+
+params:query {
+  driverId: 17892
+  limit: 20
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+docs {
+  `BankAccountResource.listBankAccounts`, VAHN_ADMIN, read only. The torgId filter covers the torg's own accounts only,
+  so read back per driver: 17892, 17893, 17894 (and 17802, 17803, 17896 once the held ones run). Check status and verified.
+}

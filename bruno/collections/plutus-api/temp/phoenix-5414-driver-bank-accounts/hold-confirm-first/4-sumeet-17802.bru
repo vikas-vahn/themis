@@ -1,0 +1,36 @@
+meta {
+  name: 4 - HOLD - POST bank account: Sumeet (driver 17802)
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/bank-accounts
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  {
+    "driverId": 17802,
+    "beneficiaryName": "SUMIT CHAUHAN",
+    "accountNumber": "1619001700124260",
+    "accountType": "SAVINGS",
+    "ifscCode": "PUNB0161900",
+    "bankName": "Punjab National Bank"
+  }
+}
+
+docs {
+  `BankAccountResource.createBankAccount` (plutus-java `onboarding/controller/BankAccountResource.java:262`), as VAHN_ADMIN. Risk: write, prod.
+  Driver 17802 (Sumeet, UP14RT2213, torg 5414). HOLD: confirm the account number (16th digit). IFSC is PNB, Aurangabad (Bulandshahr).
+  Expect 201 with status VERIFIED. AWAITING_ID_PROOF or verificationFailed: see the folder docs.
+}

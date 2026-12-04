@@ -1,0 +1,36 @@
+meta {
+  name: 3 - POST bank account: Deepak (driver 17894)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/bank-accounts
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  {
+    "driverId": 17894,
+    "beneficiaryName": "DEEPAK KUMAR",
+    "accountNumber": "32570821940",
+    "accountType": "SAVINGS",
+    "ifscCode": "SBIN0001563",
+    "bankName": "State Bank of India"
+  }
+}
+
+docs {
+  `BankAccountResource.createBankAccount` (plutus-java `onboarding/controller/BankAccountResource.java:262`), as VAHN_ADMIN. Risk: write, prod.
+  Driver 17894 (DEEPAK, on DL1LAR5858, torg 5414). IFSC is SBI, Baraut. Record name is DEEPAK; bank name DEEPAK KUMAR should still match.
+  Expect 201 with status VERIFIED. AWAITING_ID_PROOF or verificationFailed: see the folder docs.
+}

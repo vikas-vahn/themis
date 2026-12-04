@@ -1,0 +1,36 @@
+meta {
+  name: 1 - POST bank account: Bhupender (driver 17892)
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/bank-accounts
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  {
+    "driverId": 17892,
+    "beneficiaryName": "BHUPENDER",
+    "accountNumber": "056910140286",
+    "accountType": "SAVINGS",
+    "ifscCode": "IPOS0000001",
+    "bankName": "India Post Payments Bank"
+  }
+}
+
+docs {
+  `BankAccountResource.createBankAccount` (plutus-java `onboarding/controller/BankAccountResource.java:262`), as VAHN_ADMIN. Risk: write, prod.
+  Driver 17892 (Bhupender, DL1LAM4883, torg 5414). Sheet showed the number as 0,56910140286; IPPB numbers are 12 digits, so the leading zero is kept.
+  Expect 201 with status VERIFIED. AWAITING_ID_PROOF or verificationFailed: see the folder docs.
+}
