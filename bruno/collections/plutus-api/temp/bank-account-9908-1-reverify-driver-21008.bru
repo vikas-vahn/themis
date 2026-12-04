@@ -1,0 +1,44 @@
+meta {
+  name: Bank 9908 - POST /api/bank-accounts/verify (re-run Surepass, driver 21008 SANDEEP)
+  type: http
+  seq: 33
+}
+
+post {
+  url: {{baseUrl}}/api/bank-accounts/verify
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  {
+    "driverId": 21008,
+    "accountNumber": "28240001700176480",
+    "ifscCode": "PUNB0282400"
+  }
+}
+
+docs {
+  Re-runs the bank details fetch for bank account 9908 (driver 21008 "SANDEEP", XXXX6480, PUNB0282400), created on prod 2026-12-04 16:52 and stuck in PENDING.
+  `BankAccountResource.verifyDriverBankAccount` -> `BankAccountService.createBankAccountWithVerification` (plutus-java `onboarding/service/BankAccountService.java:662`), called as VAHN_ADMIN. Risk: write, prod, one paid Surepass call.
+
+  Run first: SQL `~/.claude/knowledge/manual-db/2026-12-04-bank-account-9908-reset-for-reverify.sql` (clears verification_failed and verification_notes).
+  Without it the row fails `isUnverifiedOwnDriverAccount` and this call answers 400 "Bank account already exists".
+
+  WARNING, checked 2026-12-04: the first Surepass call (audit_logs_external 1952596) answered 422 invalid_account, "Invalid Account Number".
+  The number is 17 digits. Every other PNB account on prod (63) is 16 digits. Expect the same result unless the bank was wrong. Confirm the number with the driver first.
+
+  Read `status` in the response (HTTP is 201 either way):
+  - VERIFIED: done.
+  - AWAITING_ID_PROOF: bank name doesn't match the driver's name. The driver uploads proof, or verify by hand with PUT /api/bank-accounts/9908/verify.
+  - PENDING with verificationFailed true: Surepass failed again. Check audit_logs_external (provider SUREPASS, path /api/v1/bank-verification/).
+  Use the prod environment with your own adminStaticToken; never commit the token.
+}
