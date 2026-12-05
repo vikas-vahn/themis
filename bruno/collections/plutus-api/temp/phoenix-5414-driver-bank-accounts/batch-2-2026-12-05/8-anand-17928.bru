@@ -1,0 +1,36 @@
+meta {
+  name: 8 - POST bank account: Anand Kumar (driver 17928)
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/api/bank-accounts
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  {
+    "driverId": 17928,
+    "beneficiaryName": "ANAND KUMAR",
+    "accountNumber": "3718167001",
+    "accountType": "SAVINGS",
+    "ifscCode": "CBIN0280259",
+    "bankName": "Central Bank of India"
+  }
+}
+
+docs {
+  `BankAccountResource.createBankAccount` as VAHN_ADMIN. Risk: write, prod, one Surepass call.
+  Driver 17928 (Anand Kumar, DL1LAL5556). 10-digit CBI number.
+  Expect 201 with status VERIFIED. AWAITING_ID_PROOF or verificationFailed: see the parent folder docs.
+}

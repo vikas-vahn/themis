@@ -1,0 +1,36 @@
+meta {
+  name: 10 - POST bank account: Sachin (driver 17930)
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{baseUrl}}/api/bank-accounts
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  {
+    "driverId": 17930,
+    "beneficiaryName": "SACHIN",
+    "accountNumber": "3666001700159947",
+    "accountType": "SAVINGS",
+    "ifscCode": "PUNB0015300",
+    "bankName": "Punjab National Bank"
+  }
+}
+
+docs {
+  `BankAccountResource.createBankAccount` as VAHN_ADMIN. Risk: write, prod, one Surepass call.
+  Driver 17930 (SACHIN, DL1LAL5368).
+  Expect 201 with status VERIFIED. AWAITING_ID_PROOF or verificationFailed: see the parent folder docs.
+}

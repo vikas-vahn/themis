@@ -1,0 +1,36 @@
+meta {
+  name: 9 - POST bank account: Manoj Kumar (driver 17927)
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/api/bank-accounts
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  {
+    "driverId": 17927,
+    "beneficiaryName": "MANOJ KUMAR",
+    "accountNumber": "7566000100014507",
+    "accountType": "SAVINGS",
+    "ifscCode": "PUNB0015300",
+    "bankName": "Punjab National Bank"
+  }
+}
+
+docs {
+  `BankAccountResource.createBankAccount` as VAHN_ADMIN. Risk: write, prod, one Surepass call.
+  Driver 17927 (Manoj Kumar, 7060492387). No truck on prod: DL01LAG0773 was deleted 2026-09-04.
+  Expect 201 with status VERIFIED. AWAITING_ID_PROOF or verificationFailed: see the parent folder docs.
+}

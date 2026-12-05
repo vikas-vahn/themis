@@ -1,0 +1,36 @@
+meta {
+  name: 11 - POST bank account: Amit Kumar (wife Deepa's account) (driver 17929)
+  type: http
+  seq: 11
+}
+
+post {
+  url: {{baseUrl}}/api/bank-accounts
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  {
+    "driverId": 17929,
+    "beneficiaryName": "DEEPA W/O AMIT KUMAR SINGH",
+    "accountNumber": "37090100005941",
+    "accountType": "SAVINGS",
+    "ifscCode": "BARB0PILAKH",
+    "bankName": "Bank of Baroda"
+  }
+}
+
+docs {
+  `BankAccountResource.createBankAccount` as VAHN_ADMIN. Risk: write, prod, one Surepass call.
+  Driver 17929 (Amit Kumar, 7248488281, DL1LAL5394). The account holder is his wife Deepa, not the driver, so the name match will fail and the account lands in AWAITING_ID_PROOF. Confirm with ops that driver payouts may go to a third party, then verify by hand.
+  Expect 201 with status VERIFIED. AWAITING_ID_PROOF or verificationFailed: see the parent folder docs.
+}

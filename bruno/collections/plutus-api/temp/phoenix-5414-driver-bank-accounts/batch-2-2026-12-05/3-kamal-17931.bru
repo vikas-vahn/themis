@@ -1,0 +1,36 @@
+meta {
+  name: 3 - POST bank account: Kamal (driver 17931)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/bank-accounts
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  {
+    "driverId": 17931,
+    "beneficiaryName": "KAMAL",
+    "accountNumber": "20255851902",
+    "accountType": "SAVINGS",
+    "ifscCode": "FINO0001157",
+    "bankName": "Fino Payments Bank"
+  }
+}
+
+docs {
+  `BankAccountResource.createBankAccount` as VAHN_ADMIN. Risk: write, prod, one Surepass call.
+  Driver 17931 (Kamal, DL1MB3185). Sheet name Kamal Kumar.
+  Expect 201 with status VERIFIED. AWAITING_ID_PROOF or verificationFailed: see the parent folder docs.
+}

@@ -1,0 +1,36 @@
+meta {
+  name: 1 - POST bank account: Dinesh Pathak (driver 17936)
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/bank-accounts
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  {
+    "driverId": 17936,
+    "beneficiaryName": "DINESH KUMAR PATHAK",
+    "accountNumber": "08230100009878",
+    "accountType": "SAVINGS",
+    "ifscCode": "BARB0KOHAND",
+    "bankName": "Bank of Baroda"
+  }
+}
+
+docs {
+  `BankAccountResource.createBankAccount` as VAHN_ADMIN. Risk: write, prod, one Surepass call.
+  Driver 17936 (Dinesh pathak, DL1MB3031). 14-digit BoB number, leading zero kept.
+  Expect 201 with status VERIFIED. AWAITING_ID_PROOF or verificationFailed: see the parent folder docs.
+}

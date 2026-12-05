@@ -1,0 +1,36 @@
+meta {
+  name: 6 - POST bank account: Vikas (driver 17871)
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/bank-accounts
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  {
+    "driverId": 17871,
+    "beneficiaryName": "VIKAS RAYE",
+    "accountNumber": "36132382562",
+    "accountType": "SAVINGS",
+    "ifscCode": "SBIN0001481",
+    "bankName": "State Bank of India"
+  }
+}
+
+docs {
+  `BankAccountResource.createBankAccount` as VAHN_ADMIN. Risk: write, prod, one Surepass call.
+  Driver 17871 (Vikas, 8449672145). Sheet plate UP24PT0238; prod has UP14PT0238. Phone matched.
+  Expect 201 with status VERIFIED. AWAITING_ID_PROOF or verificationFailed: see the parent folder docs.
+}

@@ -1,0 +1,36 @@
+meta {
+  name: 2 - POST bank account: Amit Kumar (driver 17875)
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/bank-accounts
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  {
+    "driverId": 17875,
+    "beneficiaryName": "AMIT KUMAR",
+    "accountNumber": "6270000100004378",
+    "accountType": "SAVINGS",
+    "ifscCode": "PUNB0015300",
+    "bankName": "Punjab National Bank"
+  }
+}
+
+docs {
+  `BankAccountResource.createBankAccount` as VAHN_ADMIN. Risk: write, prod, one Surepass call.
+  Driver 17875 (Amit Kumar, 9410687794, UP14RT1752).
+  Expect 201 with status VERIFIED. AWAITING_ID_PROOF or verificationFailed: see the parent folder docs.
+}

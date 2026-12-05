@@ -1,0 +1,36 @@
+meta {
+  name: 5 - POST bank account: Chetan (driver 17877)
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/bank-accounts
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  {
+    "driverId": 17877,
+    "beneficiaryName": "CHETAN",
+    "accountNumber": "60459396548",
+    "accountType": "SAVINGS",
+    "ifscCode": "MAHB0001879",
+    "bankName": "Bank of Maharashtra"
+  }
+}
+
+docs {
+  `BankAccountResource.createBankAccount` as VAHN_ADMIN. Risk: write, prod, one Surepass call.
+  Driver 17877 (Chetan Tomar, UP14PT0957).
+  Expect 201 with status VERIFIED. AWAITING_ID_PROOF or verificationFailed: see the parent folder docs.
+}

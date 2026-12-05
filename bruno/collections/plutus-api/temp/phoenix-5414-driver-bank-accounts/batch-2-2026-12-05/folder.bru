@@ -1,0 +1,21 @@
+meta {
+  name: batch-2-2026-12-05 (Driver Bank Details - Corrected, 4 Dec)
+  seq: 20
+}
+
+docs {
+  Second Phoenix sheet: "Driver Bank Details - Corrected (4 Dec 2026).xlsx", 12 drivers. Account numbers came as text cells, so Excel didn't corrupt them.
+  Production state checked 2026-12-05: all 12 phones match drivers with owner_id 5414, AVAILABLE, not deleted, and no bank accounts.
+  None of the 12 account numbers exists in bank_accounts.
+
+  Ready (1-10): run in order. Account-holder names go in beneficiaryName, but Surepass matches the bank's name against the driver's NAME ON RECORD (threshold 0.70).
+  Short prod names (Kamal, Vikas, Satish) can land in AWAITING_ID_PROOF; check the bank name, then
+  `PUT /api/bank-accounts/{id}/verify?verificationNotes=...`.
+  Read back with ../9-check-driver-bank-accounts.bru, changing driverId.
+
+  hold-confirm-first/11: Amit Kumar 17929. The account is his wife Deepa's.
+
+  Not added:
+  - Kashim (driver 17876, 9897864212): account "9557342551" with no IFSC and no bank. Looks like a phone or wallet number, not a bank account. Ask for the IFSC and bank, or a UPI id.
+  Use the prod environment with your own adminStaticToken; never commit the token.
+}

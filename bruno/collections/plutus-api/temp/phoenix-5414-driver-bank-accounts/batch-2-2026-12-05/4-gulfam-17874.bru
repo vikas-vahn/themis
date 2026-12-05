@@ -1,0 +1,36 @@
+meta {
+  name: 4 - POST bank account: Gulfam (driver 17874)
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/bank-accounts
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  {
+    "driverId": 17874,
+    "beneficiaryName": "GULFAM HUSHEN",
+    "accountNumber": "059810095019",
+    "accountType": "SAVINGS",
+    "ifscCode": "IPOS0000001",
+    "bankName": "India Post Payments Bank"
+  }
+}
+
+docs {
+  `BankAccountResource.createBankAccount` as VAHN_ADMIN. Risk: write, prod, one Surepass call.
+  Driver 17874 (GULFAM, UP14RT1651). 12-digit IPPB number, leading zero kept.
+  Expect 201 with status VERIFIED. AWAITING_ID_PROOF or verificationFailed: see the parent folder docs.
+}
