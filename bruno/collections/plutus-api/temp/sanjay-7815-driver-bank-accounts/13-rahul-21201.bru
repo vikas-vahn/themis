@@ -1,0 +1,36 @@
+meta {
+  name: 13 - POST bank account: Rahul (driver 21201)
+  type: http
+  seq: 13
+}
+
+post {
+  url: {{baseUrl}}/api/bank-accounts
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  {
+    "driverId": 21201,
+    "beneficiaryName": "RAHUL",
+    "accountNumber": "61339347081",
+    "accountType": "SAVINGS",
+    "ifscCode": "SBIN0031058",
+    "bankName": "State Bank of India"
+  }
+}
+
+docs {
+  `BankAccountResource.createBankAccount` as VAHN_ADMIN. Risk: write, prod, one Surepass call.
+  Driver 21201 (Rahul, torg 7815), created by the bulk run on 2026-12-05. 
+  Expect 201 with status VERIFIED. AWAITING_ID_PROOF or verificationFailed: see the folder docs.
+}

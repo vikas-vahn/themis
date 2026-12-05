@@ -1,0 +1,36 @@
+meta {
+  name: 10 - POST bank account: Javed Khan (driver 21198)
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{baseUrl}}/api/bank-accounts
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  {
+    "driverId": 21198,
+    "beneficiaryName": "JAVED",
+    "accountNumber": "0900000100606460",
+    "accountType": "SAVINGS",
+    "ifscCode": "PUNB0090000",
+    "bankName": "Punjab National Bank"
+  }
+}
+
+docs {
+  `BankAccountResource.createBankAccount` as VAHN_ADMIN. Risk: write, prod, one Surepass call.
+  Driver 21198 (Javed Khan, torg 7815), created by the bulk run on 2026-12-05. 16-digit number from a text cell, leading zero kept. Confirmed as Javed's by the second sheet.
+  Expect 201 with status VERIFIED. AWAITING_ID_PROOF or verificationFailed: see the folder docs.
+}

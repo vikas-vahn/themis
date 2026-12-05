@@ -1,0 +1,36 @@
+meta {
+  name: 7 - POST bank account: Ashif (driver 21195)
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/api/bank-accounts
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  {
+    "driverId": 21195,
+    "beneficiaryName": "ASHIF",
+    "accountNumber": "3471101001851",
+    "accountType": "SAVINGS",
+    "ifscCode": "CNRB0003471",
+    "bankName": "Canara Bank"
+  }
+}
+
+docs {
+  `BankAccountResource.createBankAccount` as VAHN_ADMIN. Risk: write, prod, one Surepass call.
+  Driver 21195 (Ashif, torg 7815), created by the bulk run on 2026-12-05. 
+  Expect 201 with status VERIFIED. AWAITING_ID_PROOF or verificationFailed: see the folder docs.
+}

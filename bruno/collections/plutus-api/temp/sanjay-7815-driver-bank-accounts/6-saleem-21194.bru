@@ -1,0 +1,36 @@
+meta {
+  name: 6 - POST bank account: Saleem (driver 21194)
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/bank-accounts
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  {
+    "driverId": 21194,
+    "beneficiaryName": "SALEEM",
+    "accountNumber": "76921901059349",
+    "accountType": "SAVINGS",
+    "ifscCode": "PUNB0HGB001",
+    "bankName": "Sarva Haryana Gramin Bank"
+  }
+}
+
+docs {
+  `BankAccountResource.createBankAccount` as VAHN_ADMIN. Risk: write, prod, one Surepass call.
+  Driver 21194 (Saleem, torg 7815), created by the bulk run on 2026-12-05. IFSC PUNB0HGB001 is the PNB-sponsored Sarva Haryana Gramin Bank code.
+  Expect 201 with status VERIFIED. AWAITING_ID_PROOF or verificationFailed: see the folder docs.
+}

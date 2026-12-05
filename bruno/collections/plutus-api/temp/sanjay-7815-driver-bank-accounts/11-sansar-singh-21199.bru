@@ -1,0 +1,36 @@
+meta {
+  name: 11 - POST bank account: Sansar Singh (driver 21199)
+  type: http
+  seq: 11
+}
+
+post {
+  url: {{baseUrl}}/api/bank-accounts
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  {
+    "driverId": 21199,
+    "beneficiaryName": "SANSAR SINGH",
+    "accountNumber": "27520100034844",
+    "accountType": "SAVINGS",
+    "ifscCode": "BARB0MAYVIH",
+    "bankName": "Bank of Baroda"
+  }
+}
+
+docs {
+  `BankAccountResource.createBankAccount` as VAHN_ADMIN. Risk: write, prod, one Surepass call.
+  Driver 21199 (Sansar Singh, torg 7815), created by the bulk run on 2026-12-05. 
+  Expect 201 with status VERIFIED. AWAITING_ID_PROOF or verificationFailed: see the folder docs.
+}

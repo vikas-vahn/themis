@@ -1,0 +1,36 @@
+meta {
+  name: 4 - POST bank account: Amin (driver 21192)
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/bank-accounts
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  {
+    "driverId": 21192,
+    "beneficiaryName": "AMIN",
+    "accountNumber": "924010004897275",
+    "accountType": "SAVINGS",
+    "ifscCode": "UTIB0001249",
+    "bankName": "Axis Bank"
+  }
+}
+
+docs {
+  `BankAccountResource.createBankAccount` as VAHN_ADMIN. Risk: write, prod, one Surepass call.
+  Driver 21192 (Amin, torg 7815), created by the bulk run on 2026-12-05. 
+  Expect 201 with status VERIFIED. AWAITING_ID_PROOF or verificationFailed: see the folder docs.
+}

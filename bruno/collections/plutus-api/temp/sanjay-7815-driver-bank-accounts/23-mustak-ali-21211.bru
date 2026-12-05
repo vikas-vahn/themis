@@ -1,0 +1,36 @@
+meta {
+  name: 23 - POST bank account: Mustak Ali (driver 21211)
+  type: http
+  seq: 23
+}
+
+post {
+  url: {{baseUrl}}/api/bank-accounts
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  {
+    "driverId": 21211,
+    "beneficiaryName": "MUSTAK ALI",
+    "accountNumber": "8748000100156594",
+    "accountType": "SAVINGS",
+    "ifscCode": "PUNB0874800",
+    "bankName": "Punjab National Bank"
+  }
+}
+
+docs {
+  `BankAccountResource.createBankAccount` as VAHN_ADMIN. Risk: write, prod, one Surepass call.
+  Driver 21211 (Mustak Ali, torg 7815), created by the bulk run on 2026-12-05. 
+  Expect 201 with status VERIFIED. AWAITING_ID_PROOF or verificationFailed: see the folder docs.
+}
