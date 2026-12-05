@@ -1,0 +1,36 @@
+meta {
+  name: 1 - POST bank account: MD Kaif (driver 20357)
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/bank-accounts
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  {
+    "driverId": 20357,
+    "beneficiaryName": "KAIF",
+    "accountNumber": "41723373895",
+    "accountType": "SAVINGS",
+    "ifscCode": "SBIN0061198",
+    "bankName": "State Bank of India"
+  }
+}
+
+docs {
+  `BankAccountResource.createBankAccount` as VAHN_ADMIN. Risk: write, prod, one Surepass call.
+  Driver 20357 (MD Kaif, 9306841610, HR58F8398, torg 7815). Sheet row 21.
+  Expect 201 with status VERIFIED. AWAITING_ID_PROOF or verificationFailed: see the folder docs.
+}

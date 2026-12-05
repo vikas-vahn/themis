@@ -1,0 +1,20 @@
+meta {
+  name: sanjay-7815-driver-bank-accounts (Sanjay Nandy / Ecstatic Infotel)
+  seq: 25
+}
+
+docs {
+  One-off: driver bank accounts for torg 7815 "Sanjay Nandy" (Ecstatic Infotel), from "Driver_Master_Data EIPL.xlsx" and
+  "left driver's Account details.xlsx" (Shourya's email, 2026-12-05).
+  Each request is `POST /api/bank-accounts` as VAHN_ADMIN with `driverId` and no `torgId`.
+
+  Production state checked 2026-12-05: torg 7815 has 2 drivers (20357, 20362) and 2 trucks. Neither driver has a bank account,
+  and neither account number exists in bank_accounts. The other 22 drivers on the sheet (and their trucks) are not on prod
+  under any torg, so their accounts can only be added after they are onboarded.
+
+  Surepass matches the bank's holder name against the driver's NAME ON RECORD (threshold 0.70).
+  - VERIFIED: done.
+  - AWAITING_ID_PROOF: names don't match; check, then `PUT /api/bank-accounts/{id}/verify?verificationNotes=...`.
+  - PENDING with verificationFailed true: Surepass couldn't find the account.
+  Use the prod environment with your own adminStaticToken; never commit the token.
+}
