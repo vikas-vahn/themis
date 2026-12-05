@@ -1,0 +1,62 @@
+meta {
+  name: 0.2 - POST /api/trucks/bulk (22 trucks + 22 drivers, torg 7815)
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/trucks/bulk?torgId=7815
+  body: json
+  auth: bearer
+}
+
+params:query {
+  torgId: 7815
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  [
+    { "registrationNumber": "HR38AF5727", "driver": { "name": "Rahul Khan", "phone": "7877116177", "dateOfBirth": "1995-01-01" } },
+    { "registrationNumber": "HR38AB9300", "driver": { "name": "Amin", "phone": "9711567112", "licenseNumber": "RJ0220200017947", "dateOfBirth": "1996-01-01" } },
+    { "registrationNumber": "HR58F1399", "driver": { "name": "Atul", "phone": "8273816498", "licenseNumber": "UP7520093031416", "dateOfBirth": "1992-04-02" } },
+    { "registrationNumber": "HR38AF1404", "driver": { "name": "Saleem", "phone": "7988947182", "licenseNumber": "HR9320190001569", "dateOfBirth": "1996-01-01" } },
+    { "registrationNumber": "HR38AD4807", "driver": { "name": "Ashif", "phone": "9461149846", "licenseNumber": "RJ0220170034650", "dateOfBirth": "2000-01-10" } },
+    { "registrationNumber": "HR58F7193", "driver": { "name": "Kifayat", "phone": "8875809180", "licenseNumber": "RJ0220170019468", "dateOfBirth": "1998-01-01" } },
+    { "registrationNumber": "HR38AB3659", "driver": { "name": "Aamir", "phone": "7518629922", "licenseNumber": "HR9320230000807", "dateOfBirth": "2000-01-01" } },
+    { "registrationNumber": "MH46DL0103", "driver": { "name": "Javed Khan", "phone": "9772760609", "licenseNumber": "RJ0520160002469", "dateOfBirth": "1988-04-01" } },
+    { "registrationNumber": "MH46DL0105", "driver": { "name": "Sansar Singh", "phone": "7834932685", "licenseNumber": "UP8120140006496", "dateOfBirth": "1993-01-01" } },
+    { "registrationNumber": "MH46DL0098", "driver": { "name": "Ajrudeen", "phone": "8561035091", "licenseNumber": "RJ0220140008127", "dateOfBirth": "1993-01-01" } },
+    { "registrationNumber": "RJ11GD3257", "driver": { "name": "Rahul", "phone": "7891907550", "licenseNumber": "RJ0220190005751", "dateOfBirth": "1992-01-01" } },
+    { "registrationNumber": "HR38AF4736", "driver": { "name": "Aajim", "phone": "8053943044", "licenseNumber": "HR3820100200233", "dateOfBirth": "1982-10-12" } },
+    { "registrationNumber": "MH46DL0104", "driver": { "name": "Ahmed", "phone": "6291493165", "licenseNumber": "RJ1920180088932", "dateOfBirth": "1996-01-01" } },
+    { "registrationNumber": "HR38AF4105", "driver": { "name": "Rafikdeen", "phone": "9528291913", "licenseNumber": "RJ0220170022330", "dateOfBirth": "1998-08-21" } },
+    { "registrationNumber": "HR58F6887", "driver": { "name": "Ali Mohammad Khan", "phone": "9610561151", "licenseNumber": "RJ0220030065184", "dateOfBirth": "1980-05-03" } },
+    { "registrationNumber": "HR38AE6813", "driver": { "name": "Najim", "phone": "9817121778", "licenseNumber": "AR20200018922", "dateOfBirth": "2004-06-30" } },
+    { "registrationNumber": "MH46DL0728", "driver": { "name": "Aabid Ali", "phone": "9509750939", "licenseNumber": "RJ0220110009202", "dateOfBirth": "1991-07-02" } },
+    { "registrationNumber": "MH46DL0729", "driver": { "name": "Atul Kumar", "phone": "7905090402", "licenseNumber": "UP7520220005031" } },
+    { "registrationNumber": "MH46DL0730", "driver": { "name": "Kasamdeen", "phone": "9024158586", "licenseNumber": "RJ0220060158613" } },
+    { "registrationNumber": "BR01GR4772", "driver": { "name": "Manish Kumar", "phone": "7531990288", "licenseNumber": "UP7520060002323", "dateOfBirth": "1984-07-04" } },
+    { "registrationNumber": "BR01GR4775", "driver": { "name": "Mustak Ali", "phone": "6395757395", "licenseNumber": "RJ0220180005252", "dateOfBirth": "1994-07-27" } },
+    { "registrationNumber": "BR01GR4778", "driver": { "name": "Vipal", "phone": "8077995239", "licenseNumber": "UP7520130007541", "dateOfBirth": "1992-07-15" } }
+  ]
+}
+
+docs {
+  `TruckResource.bulkCreateTrucks` -> `TruckService.bulkCreateTrucks` (origin/main), as VAHN_ADMIN, so torgId comes from the query.
+  Rows in "Driver_Master_Data EIPL.xlsx" order, minus row 21 (Kaif) and row 23 (Aasam), who are already on prod, and row 25 (BR01GR4776, no driver).
+  Dates of birth converted from Excel serials. Left out on purpose:
+  - Rahul Khan: no licence. The sheet gives him RJ0220120015821 with the same validity as Aasam (row 23), so one of the two is a copy error.
+  - Atul Kumar ("Atul Kumar 2" on the sheet) and Kasamdeen: no date of birth. The sheet has "02-062003" and "01-01-188".
+  A driver with licence + DOB goes PENDING and DL_VERIFICATION_QUEUE verifies it (one Surepass DL call each). Without DOB the driver stays UNVERIFIED.
+  Each row is its own transaction; the response lists SUCCESS (with truckId) or FAILED (with the error) per registration.
+  Side effects: RC verification runs for each new truck (paid RC provider) and the card-state refresh. Torg 7815 has no fuel-company customer, so no fuel cards are made.
+  Re-run only the rows that FAILED; re-sending a SUCCESS row fails as a duplicate registration.
+}

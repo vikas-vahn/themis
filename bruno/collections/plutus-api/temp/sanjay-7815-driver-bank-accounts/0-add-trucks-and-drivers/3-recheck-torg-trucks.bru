@@ -1,0 +1,24 @@
+meta {
+  name: 0.3 - GET /api/trucks/v2/admin (torg 7815 trucks, after)
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/trucks/v2/admin?ownerId=7815&take=50
+  body: none
+  auth: bearer
+}
+
+params:query {
+  ownerId: 7815
+  take: 50
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+docs {
+  Read only. Expect 24 trucks, each of the 22 new ones with a driver. Then tell Claude, so the bank-account requests can be written with the new driver ids.
+}

@@ -1,0 +1,26 @@
+meta {
+  name: 0.1 - GET /api/trucks/v2/admin (torg 7815 trucks, before)
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/trucks/v2/admin?ownerId=7815&take=50
+  body: none
+  auth: bearer
+}
+
+params:query {
+  ownerId: 7815
+  take: 50
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+docs {
+  `TruckResource.getAllTrucksForAdminV2`, read only. Torg 7815.
+  Expect only HR58F8398 (MD Kaif) and BR01GR4773 (Asam Lhan). If any of the 22 registrations in step 2 are listed,
+  drop those rows from step 2, because an existing registration fails its row.
+}
