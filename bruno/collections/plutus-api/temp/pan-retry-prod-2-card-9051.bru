@@ -1,0 +1,36 @@
+meta {
+  name: PAN retry prod 2/2 - PUT /api/pan/{id}/retry-verification (card 9051)
+  type: http
+  seq: 35
+}
+
+put {
+  url: {{baseUrl}}/api/pan/:id/retry-verification
+  body: json
+  auth: bearer
+}
+
+params:path {
+  id: 9051
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  {}
+}
+
+docs {
+  Prod (run with the prod environment). Step 2 of 2. Re-runs Surepass verification for pan_card 9051 (AMNPM2015N, torg 8219, proof uploaded). Created PENDING on 2026-12-06 17:40 right after a Surepass 422 "Invalid PAN" for a mistyped number (AMNPM2105N).
+  `PANCardResource.retryVerification` (plutus-java `onboarding/controller/PANCardResource.java:298`), called as VAHN_ADMIN. One paid Surepass call per run, sent with the stored PAN number.
+  - Success: `status: VERIFIED` and the holder name from Surepass. Onboarding advances if this was the last step.
+  - Still PENDING: Surepass answered without a name. Since 2026-11-29 every prod 200 from /api/v1/pan/pan has `full_name: null`, so this is likely until that is fixed; then use admin verify (PUT /api/pan/:id/verify) instead.
+  - "PAN Card is already verified": someone already verified it; nothing to do.
+  Errors come back as HTTP 200 with `success: false`; read `statusCode`.
+}
