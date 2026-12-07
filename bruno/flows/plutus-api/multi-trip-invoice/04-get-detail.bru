@@ -1,0 +1,32 @@
+meta {
+  name: Get the invoice: multi-trip fields
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/accounting/invoices/{{plutusMultiTripInvoiceId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusMultiTripOwnerToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+  res.body.data.isMultiTrip: eq true
+  res.body.data.trips.length: eq 2
+  res.body.data.trips[0].index: eq 1
+  res.body.data.trips[0].lrs.length: eq 1
+  res.body.data.trips[1].lrs.length: eq 0
+  res.body.data.tripPeriod.from: isDefined
+  res.body.data.items[0].tripIds.length: eq 1
+}
+
+docs {
+  `GET /api/accounting/invoices/{id}`: `isMultiTrip`, `tripPeriod{from,to}`, `trips[]` and `items[].tripIds` (hidden from a TRUCK_MANAGER).
+}

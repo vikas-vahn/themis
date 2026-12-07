@@ -1,0 +1,50 @@
+meta {
+  name: A second draft with the same LR is refused
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/accounting/invoices/draft
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{plutusMultiTripOwnerToken}}
+}
+
+body:json {
+  {
+    "torgId": {{plutusMultiTripTorgId}},
+    "billToCustomerId": {{plutusMultiTripCustomerId}},
+    "billToAddressId": {{plutusMultiTripBillToAddressId}},
+    "placeOfSupplyStateCode": "{{plutusMultiTripStateCode}}",
+    "invoiceDate": "2026-12-07",
+    "dueDate": "2026-12-22",
+    "trips": [
+      { "tripId": {{plutusMultiTripA}}, "lrIds": [{{plutusMultiTripALrId}}], "consignmentIds": [] },
+      { "tripId": {{plutusMultiTripC}}, "lrIds": [], "consignmentIds": [] }
+    ],
+    "items": [
+      { "itemName": "Freight duplicate", "hsnSacCode": "996511", "quantity": 1, "unit": "TRIP", "unitPrice": 500, "tripIds": [{{plutusMultiTripA}}, {{plutusMultiTripC}}], "sortOrder": 0 }
+    ]
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.success: eq false
+  res.body.statusCode: eq 409
+  res.body.data.errorCode: eq LR_ALREADY_INVOICED
+  res.body.data.details.existingInvoiceId: eq {{plutusMultiTripInvoiceId}}
+  res.body.data.details.existingInvoiceStatus: eq DRAFT
+}
+
+docs {
+  Refused with 409 `LR_ALREADY_INVOICED`; `data.details` names `existingInvoiceId`, `existingInvoiceNumber`, `existingInvoiceStatus`, `tripId` and `lrId`. Nothing is created.
+}

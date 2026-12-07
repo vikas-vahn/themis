@@ -1,0 +1,54 @@
+meta {
+  name: Finalise the invoice
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/api/accounting/invoices?invoiceId={{plutusMultiTripInvoiceId}}
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{plutusMultiTripOwnerToken}}
+}
+
+body:json {
+  {
+    "billToCustomerId": {{plutusMultiTripCustomerId}},
+    "billToAddressId": {{plutusMultiTripBillToAddressId}},
+    "invoiceDate": "2026-12-07",
+    "dueDate": "2026-12-22",
+    "placeOfSupplyStateCode": "{{plutusMultiTripStateCode}}",
+    "consignorId": {{plutusMultiTripConsignorId}},
+    "consignorAddressId": {{plutusMultiTripConsignorAddressId}},
+    "consigneeId": {{plutusMultiTripConsigneeId}},
+    "consigneeAddressId": {{plutusMultiTripConsigneeAddressId}},
+    "trips": [
+      { "tripId": {{plutusMultiTripA}}, "lrIds": [{{plutusMultiTripALrId}}], "consignmentIds": [] },
+      { "tripId": {{plutusMultiTripB}}, "lrIds": [], "consignmentIds": [] }
+    ],
+    "items": [
+      { "itemName": "Freight trip A", "hsnSacCode": "996511", "quantity": 1, "unit": "TRIP", "unitPrice": 1000, "tripIds": [{{plutusMultiTripA}}], "sortOrder": 0 },
+      { "itemName": "Freight trip B", "hsnSacCode": "996511", "quantity": 1, "unit": "TRIP", "unitPrice": 2000, "tripIds": [{{plutusMultiTripB}}], "sortOrder": 1 }
+    ]
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+  res.body.data.status: eq UNPAID
+  res.body.data.isMultiTrip: eq true
+  res.body.data.trips.length: eq 2
+}
+
+docs {
+  `SalesInvoiceResource.finalise` (POST /invoices?invoiceId=). Sends `trips[]`, `items[].tripIds` and the consignor/consignee from lr-parties. Status becomes UNPAID; no payment is recorded.
+}

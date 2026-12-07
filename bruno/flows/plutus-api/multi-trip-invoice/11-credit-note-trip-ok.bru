@@ -1,0 +1,48 @@
+meta {
+  name: Credit note line for trip A is accepted
+  type: http
+  seq: 11
+}
+
+post {
+  url: {{baseUrl}}/api/accounting/cn-dn/credit
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{plutusMultiTripOwnerToken}}
+}
+
+body:json {
+  {
+    "originalInvoiceId": {{plutusMultiTripInvoiceId}},
+    "noteDate": "2026-12-07",
+    "reason": "OVERCHARGE_IN_INVOICE",
+    "reasonText": "themis ENG-1118",
+    "items": [
+      { "itemName": "Freight correction", "hsnSac": "996511", "quantity": 1, "rate": 100, "gstPercent": 0, "tripId": {{plutusMultiTripA}} }
+    ],
+    "exceedsOriginalAcknowledged": false
+  }
+}
+
+script:post-response {
+  bru.setVar("plutusMultiTripCreditNoteId", res.body.data.id);
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+  res.body.data.items[0].tripId: eq {{plutusMultiTripA}}
+  res.body.data.items[0].tripNumber: eq {{plutusMultiTripANumber}}
+}
+
+docs {
+  The credit note line carries `tripId` and `tripNumber` (null = all trips). Cancelled again in the next step.
+}

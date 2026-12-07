@@ -1,0 +1,42 @@
+meta {
+  name: List the customer's billable trips and pick A, B, C
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/accounting/customers/{{plutusMultiTripCustomerId}}/billable-trips?state=billable&page=1&pageSize=50
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusMultiTripOwnerToken}}
+}
+
+script:post-response {
+  const rows = res.body.data.data;
+  const withLr = rows.find(r => r.lrs.length > 0);
+  const whole = rows.find(r => r.tripId !== (withLr && withLr.tripId) && r.lrs.length === 0 && r.consignments.length === 0 && r.revenue > 0);
+  const other = rows.find(r => r.tripId !== (withLr && withLr.tripId) && r.tripId !== (whole && whole.tripId) && r.lrs.length === 0 && r.consignments.length === 0);
+  bru.setVar("plutusMultiTripA", withLr ? withLr.tripId : "");
+  bru.setVar("plutusMultiTripALrId", withLr ? withLr.lrs[0].lrId : "");
+  bru.setVar("plutusMultiTripANumber", withLr ? withLr.tripNumber : "");
+  bru.setVar("plutusMultiTripB", whole ? whole.tripId : "");
+  bru.setVar("plutusMultiTripC", other ? other.tripId : "");
+  bru.setVar("plutusMultiTripBillableBefore", res.body.data.counts.billable);
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+  res.body.data.total: gte 2
+  res.body.data.counts.billable: gte 2
+  res.body.data.data[0].tripStatus: eq COMPLETED
+}
+
+docs {
+  `BillableTripsResource.list`. Trips A (has an LR), B (whole trip, no LR) and C (a third trip kept off the invoice) are picked
+    from the response and kept as runtime vars. `state` is `billable` or `locked` only: the code rejects `all` with 400.
+}

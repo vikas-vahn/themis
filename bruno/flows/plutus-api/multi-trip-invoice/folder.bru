@@ -1,0 +1,30 @@
+meta {
+  name: multi-trip-invoice
+}
+
+docs {
+  # Multi-trip single invoice journey (ENG-1118)
+
+  One sales invoice that bills several completed trips of one customer, as the torg 315 owner (TORG_ADMIN) on staging.
+  OTP is `776677`. Run 01-18 in order with `--env staging`. Tokens and ids are runtime vars (`plutusMultiTrip*`), so nothing
+  is written into the env file. No payment or receipt is recorded: the invoice is cancelled UNPAID at the end, which
+  releases the LRs. Re-runnable.
+
+  Errors from the multi-trip code arrive as HTTP 200 with `success: false`, `statusCode: 409` and the code in
+  `data.errorCode` (details in `data.details`); PUT answers `data.error.code` instead. Asserts are on the body.
+
+  - 01-02: log in; list the customer's billable trips (`plutusMultiTripCustomerId`, default 270) and pick trip A (one with an
+    LR), trip B (a whole trip, no LR) and trip C (kept off the invoice). Needs at least 2 COMPLETED billable trips, one with
+    an LR; if the customer has none left, point `plutusMultiTripCustomerId` at another one.
+  - 03-04: draft with trips A (its LR) and B; the detail has `isMultiTrip`, `trips[2]`, `tripPeriod`, `items[].tripIds`.
+  - 05-06: a second draft for the same LR is refused with `LR_ALREADY_INVOICED` and `details.existingInvoiceId`; the trips
+    now show as locked in `state=locked`.
+  - 07: `GET /invoices/{id}/lr-parties` gives the consignor and consignee to finalise with.
+  - 08-09: finalise (UNPAID); a PUT that changes the trip list is refused (`INVOICE_TRIPS_LOCKED`).
+  - 10-12: credit notes: a line for trip C (not on the invoice) is refused (`ITEM_TRIP_NOT_ON_INVOICE`); a line for trip A is
+    accepted and read back with `tripId`/`tripNumber`; the credit note is then cancelled.
+  - 13: the invoice PDF.
+  - 14-15: cancel the invoice (UNPAID); billable-trips lists the trips and LRs as billable again.
+  - 16-18: a TRUCK_MANAGER is refused (body statusCode 403) on billable-trips and lr-parties.
+  - Not covered: cancel refused for PARTIALLY_PAID/PAID (`INVOICE_CANCEL_BLOCKED`) needs a recorded payment.
+}

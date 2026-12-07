@@ -1,0 +1,29 @@
+meta {
+  name: Trips are billable again
+  type: http
+  seq: 15
+}
+
+get {
+  url: {{baseUrl}}/api/accounting/customers/{{plutusMultiTripCustomerId}}/billable-trips?state=billable&page=1&pageSize=50&tripId={{plutusMultiTripA}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusMultiTripOwnerToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+  res.body.data.total: eq 1
+  res.body.data.data[0].tripId: eq {{plutusMultiTripA}}
+  res.body.data.data[0].invoice: isNull
+  res.body.data.data[0].lrs[0].invoice: isNull
+}
+
+docs {
+  Trip A and its LR are free again (`invoice` null).
+}

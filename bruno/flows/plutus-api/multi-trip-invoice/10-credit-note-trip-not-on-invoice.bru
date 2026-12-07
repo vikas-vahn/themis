@@ -1,0 +1,43 @@
+meta {
+  name: Credit note line for a trip not on the invoice is refused
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{baseUrl}}/api/accounting/cn-dn/credit
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{plutusMultiTripOwnerToken}}
+}
+
+body:json {
+  {
+    "originalInvoiceId": {{plutusMultiTripInvoiceId}},
+    "noteDate": "2026-12-07",
+    "reason": "OVERCHARGE_IN_INVOICE",
+    "reasonText": "themis ENG-1118",
+    "items": [
+      { "itemName": "Freight correction", "hsnSac": "996511", "quantity": 1, "rate": 100, "gstPercent": 0, "tripId": {{plutusMultiTripC}} }
+    ],
+    "exceedsOriginalAcknowledged": false
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.success: eq false
+  res.body.statusCode: eq 409
+  res.body.data.errorCode: eq ITEM_TRIP_NOT_ON_INVOICE
+}
+
+docs {
+  `items[].tripId` must be one of the original invoice's trips; trip C is not.
+}

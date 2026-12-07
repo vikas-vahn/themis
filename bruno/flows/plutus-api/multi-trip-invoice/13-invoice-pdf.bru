@@ -1,0 +1,23 @@
+meta {
+  name: Invoice PDF
+  type: http
+  seq: 13
+}
+
+get {
+  url: {{baseUrl}}/api/accounting/invoices/{{plutusMultiTripInvoiceId}}/pdf
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusMultiTripOwnerToken}}
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  The endpoint streams the PDF bytes (`%PDF`); the multi-trip layout adds Trip Period, Trips and a page-2 trip table.
+}

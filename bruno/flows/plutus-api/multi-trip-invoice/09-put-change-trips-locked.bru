@@ -1,0 +1,40 @@
+meta {
+  name: PUT changing the trip list is refused
+  type: http
+  seq: 9
+}
+
+put {
+  url: {{baseUrl}}/api/accounting/invoices/{{plutusMultiTripInvoiceId}}
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{plutusMultiTripOwnerToken}}
+}
+
+body:json {
+  {
+    "trips": [
+      { "tripId": {{plutusMultiTripA}}, "lrIds": [{{plutusMultiTripALrId}}], "consignmentIds": [] },
+      { "tripId": {{plutusMultiTripC}}, "lrIds": [], "consignmentIds": [] }
+    ]
+  }
+}
+
+assert {
+  res.status: eq 409
+  res.body.success: eq false
+  res.body.statusCode: eq 409
+  res.body.data.error.code: eq INVOICE_TRIPS_LOCKED
+  res.body.data.error.allowed: eq false
+}
+
+docs {
+  A finalised invoice's trips can't change. PUT answers `data.error{code, allowed:false, suggestedAction{invoiceId,status}}` rather than `data.errorCode`.
+}

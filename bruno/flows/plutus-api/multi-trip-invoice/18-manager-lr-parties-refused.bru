@@ -1,0 +1,25 @@
+meta {
+  name: TRUCK_MANAGER is refused on lr-parties
+  type: http
+  seq: 18
+}
+
+get {
+  url: {{baseUrl}}/api/accounting/invoices/{{plutusMultiTripInvoiceId}}/lr-parties
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusMultiTripManagerToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.success: eq false
+  res.body.statusCode: eq 403
+}
+
+docs {
+  Same roles as billable-trips; the role check runs before the invoice lookup.
+}

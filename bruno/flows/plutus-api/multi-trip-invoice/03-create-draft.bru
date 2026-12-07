@@ -1,0 +1,57 @@
+meta {
+  name: Create a draft invoice for trips A and B
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/accounting/invoices/draft
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{plutusMultiTripOwnerToken}}
+}
+
+body:json {
+  {
+    "torgId": {{plutusMultiTripTorgId}},
+    "billToCustomerId": {{plutusMultiTripCustomerId}},
+    "billToAddressId": {{plutusMultiTripBillToAddressId}},
+    "placeOfSupplyStateCode": "{{plutusMultiTripStateCode}}",
+    "invoiceDate": "2026-12-07",
+    "dueDate": "2026-12-22",
+    "trips": [
+      { "tripId": {{plutusMultiTripA}}, "lrIds": [{{plutusMultiTripALrId}}], "consignmentIds": [] },
+      { "tripId": {{plutusMultiTripB}}, "lrIds": [], "consignmentIds": [] }
+    ],
+    "items": [
+      { "itemName": "Freight trip A", "hsnSacCode": "996511", "quantity": 1, "unit": "TRIP", "unitPrice": 1000, "tripIds": [{{plutusMultiTripA}}], "sortOrder": 0 },
+      { "itemName": "Freight trip B", "hsnSacCode": "996511", "quantity": 1, "unit": "TRIP", "unitPrice": 2000, "tripIds": [{{plutusMultiTripB}}], "sortOrder": 1 }
+    ],
+    "remarks": "themis ENG-1118 multi-trip flow"
+  }
+}
+
+script:post-response {
+  bru.setVar("plutusMultiTripInvoiceId", res.body.data.id);
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+  res.body.data.status: eq DRAFT
+  res.body.data.isMultiTrip: eq true
+  res.body.data.trips.length: eq 2
+  res.body.data.netAmount: eq 3000
+}
+
+docs {
+  `SalesInvoiceResource.createDraft` with `trips[]` and `items[].tripIds`. Trip B has empty `lrIds`/`consignmentIds`: the whole trip is billed without an LR.
+}

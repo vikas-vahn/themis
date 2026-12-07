@@ -1,0 +1,36 @@
+meta {
+  name: Cancel the invoice (UNPAID)
+  type: http
+  seq: 14
+}
+
+post {
+  url: {{baseUrl}}/api/accounting/invoices/{{plutusMultiTripInvoiceId}}/cancel
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{plutusMultiTripOwnerToken}}
+}
+
+body:json {
+  {
+    "reason": "themis ENG-1118 test cleanup"
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+  res.body.data.status: eq CANCELLED
+}
+
+docs {
+  Cancelling an UNPAID invoice releases its LRs and trips. PARTIALLY_PAID/PAID are refused with `INVOICE_CANCEL_BLOCKED` (not exercised: needs a payment).
+}

@@ -1,0 +1,27 @@
+meta {
+  name: Locked list shows the trips on the draft
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/accounting/customers/{{plutusMultiTripCustomerId}}/billable-trips?state=locked&page=1&pageSize=50
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusMultiTripOwnerToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+  res.body.data.counts.locked: gte 2
+  res.body.data.data[0].invoice.id: isDefined
+}
+
+docs {
+  `state=locked` lists the trips held by an invoice; `invoice` is `{id, number, customNumber, status}`. Counts ignore `state`.
+}

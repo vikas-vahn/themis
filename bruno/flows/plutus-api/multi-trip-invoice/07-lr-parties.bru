@@ -1,0 +1,37 @@
+meta {
+  name: LR parties of the invoice
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/api/accounting/invoices/{{plutusMultiTripInvoiceId}}/lr-parties
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusMultiTripOwnerToken}}
+}
+
+script:post-response {
+  const p = res.body.data;
+  bru.setVar("plutusMultiTripConsignorId", p.consignors[0].consignorId);
+  bru.setVar("plutusMultiTripConsignorAddressId", p.consignors[0].addressId);
+  // the code names the consignee's id `consignorId` too (InvoiceLrPartiesDto.Party)
+  bru.setVar("plutusMultiTripConsigneeId", p.consignees[0].consignorId);
+  bru.setVar("plutusMultiTripConsigneeAddressId", p.consignees[0].addressId);
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+  res.body.data.consignors.length: gte 1
+  res.body.data.consignees.length: gte 1
+  res.body.data.consignors[0].lrIds.length: gte 1
+}
+
+docs {
+  `GET /api/accounting/invoices/{id}/lr-parties`: the parties on the LRs the invoice bills. Their ids go into the finalise body. Note: a consignee row carries its id in `consignorId` (Party has one id field).
+}

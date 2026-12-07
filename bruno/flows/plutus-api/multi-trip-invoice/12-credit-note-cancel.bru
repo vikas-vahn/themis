@@ -1,0 +1,35 @@
+meta {
+  name: Cancel the credit note
+  type: http
+  seq: 12
+}
+
+post {
+  url: {{baseUrl}}/api/accounting/cn-dn/credit/{{plutusMultiTripCreditNoteId}}/cancel
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{plutusMultiTripOwnerToken}}
+}
+
+body:json {
+  {
+    "reason": "themis ENG-1118 test cleanup"
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+  res.body.success: eq true
+}
+
+docs {
+  Cleanup so the invoice can be cancelled with no credit note against it.
+}

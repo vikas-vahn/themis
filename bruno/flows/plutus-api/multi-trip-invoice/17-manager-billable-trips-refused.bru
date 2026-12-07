@@ -1,0 +1,25 @@
+meta {
+  name: TRUCK_MANAGER is refused on billable-trips
+  type: http
+  seq: 17
+}
+
+get {
+  url: {{baseUrl}}/api/accounting/customers/{{plutusMultiTripCustomerId}}/billable-trips
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{plutusMultiTripManagerToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.success: eq false
+  res.body.statusCode: eq 403
+}
+
+docs {
+  Roles on billable-trips and lr-parties are VAHN_ADMIN, TORG_ADMIN, ACCOUNTANT, FUND_MANAGER. The refusal is HTTP 200 with `statusCode: 403` in the body.
+}
