@@ -10,6 +10,10 @@ post {
   auth: bearer
 }
 
+headers {
+  Content-Type: application/json
+}
+
 auth:bearer {
   token: {{adminStaticToken}}
 }
@@ -27,7 +31,8 @@ body:json {
         "itemName": "",
         "hsnSac": "",
         "rate": 0,
-        "gstPercent": 0
+        "gstPercent": 0,
+        "tripId": 0
       }
     ],
     "exceedsOriginalAcknowledged": false,
@@ -44,8 +49,9 @@ script:pre-request {
 }
 
 docs {
-  `CreditDebitNoteResource.createCreditNote` in plutus-java `src/main/java/com/vahn/plutus/accounting/controller/CreditDebitNoteResource.java:183`.
+  `CreditDebitNoteResource.createCreditNote` in plutus-java `src/main/java/com/vahn/plutus/accounting/controller/CreditDebitNoteResource.java:191`.
   Roles: VAHN_ADMIN, TORG_ADMIN, ACCOUNTANT, FUND_MANAGER.
   Risk: external-write.
   Body: `CreateCreditNoteRequest`.
+  Credit note items only: `tripId` is optional (ENG-1118). It must be a trip on the original invoice, else ITEM_TRIP_NOT_ON_INVOICE; null/omitted = all trips. Debit notes ignore it.
 }

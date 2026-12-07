@@ -14,6 +14,10 @@ params:path {
   id: 
 }
 
+headers {
+  Content-Type: application/json
+}
+
 auth:bearer {
   token: {{adminStaticToken}}
 }
@@ -34,10 +38,18 @@ body:json {
     "lrNumber": "",
     "lrDate": "2026-01-01",
     "customInvoiceNumber": "",
+    "trips": [
+      {
+        "tripId": 0,
+        "lrIds": [0],
+        "consignmentIds": []
+      }
+    ],
     "items": [
       {
         "id": 0,
         "itemId": 0,
+        "tripIds": [0],
         "itemName": "",
         "hsnSacCode": "",
         "quantity": 0,
@@ -76,8 +88,12 @@ script:pre-request {
 }
 
 docs {
-  `SalesInvoiceResource.update` in plutus-java `src/main/java/com/vahn/plutus/accounting/controller/SalesInvoiceResource.java:312`.
+  `SalesInvoiceResource.update` in plutus-java `src/main/java/com/vahn/plutus/accounting/controller/SalesInvoiceResource.java:346`.
   Roles: VAHN_ADMIN, TORG_ADMIN, ACCOUNTANT, FUND_MANAGER.
   Risk: external-write.
   Body: `UpdateInvoiceRequest`.
+  Multi-trip (ENG-1118): send `trips[]` ({tripId, lrIds, consignmentIds}) and leave `tripId`/`lrNumber` empty; each item lists the trips it covers in `tripIds`. Sending both `trips` and `tripId` is rejected (TRIPS_AND_TRIP_ID_BOTH_SENT).
+  TRUCK_MANAGER is refused when the new multi-trip fields are used.
+  Error codes (multitrip package): TRIP_NOT_FOUND, TRIP_NOT_COMPLETED, TRIP_CUSTOMER_MISMATCH, CROSS_TORG_TRIP, DUPLICATE_TRIP_ENTRY, TRIP_ID_REQUIRED, LR_NOT_FOUND, LR_NOT_ON_TRIP, LR_OF_OTHER_COMPANY, LR_NOT_BILLABLE, LR_ALREADY_INVOICED, LRS_AND_CONSIGNMENTS_BOTH_SENT, CONSIGNMENT_NOT_BILLABLE, CONSIGNMENT_TRIP_MISMATCH, ITEM_TRIPS_REQUIRED, INVOICE_TRIPS_LOCKED, TRIP_UNIT_ALREADY_INVOICED.
+  On update, `trips` absent keeps the invoice's trips; a draft takes a new selection; a finalised invoice's trips cannot change (INVOICE_TRIPS_LOCKED).
 }
