@@ -1,0 +1,20 @@
+meta {
+  name: 1 - GET phone exists: 8804485063
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/users/phone/exists/8804485063
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+docs {
+  `UserResource.checkUserExists` as VAHN_ADMIN. Risk: read.
+  Go to step 2 only when the phone does not exist.
+}

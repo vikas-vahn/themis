@@ -1,0 +1,33 @@
+meta {
+  name: 2 - POST co-owner Akshay Raj Singh to torg 7815
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/users/torg/7815
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  {
+    "name": "Akshay Raj Singh",
+    "phone": "8804485063",
+    "role": "FUND_MANAGER"
+  }
+}
+
+docs {
+  `UserResource.createUserForTorg` as VAHN_ADMIN. Risk: write, prod.
+  Creates user (role FUND_MANAGER = Co-Owner, status CREATED) in torg 7815 plus their wallet.
+  Expect 201. 400 "Phone number already exists": go back to step 1.
+}

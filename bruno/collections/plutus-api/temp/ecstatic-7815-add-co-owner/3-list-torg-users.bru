@@ -1,0 +1,20 @@
+meta {
+  name: 3 - GET users of torg 7815
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/users/torg/7815
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+docs {
+  `UserResource.getUsersByTorgId` as VAHN_ADMIN. Risk: read.
+  Confirm Akshay Raj Singh (8804485063) is listed as FUND_MANAGER.
+}

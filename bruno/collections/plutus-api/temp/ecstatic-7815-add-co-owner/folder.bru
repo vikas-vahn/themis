@@ -1,0 +1,14 @@
+meta {
+  name: ecstatic-7815-add-co-owner
+  seq: 1
+}
+
+docs {
+  TKT-197: add Akshay Raj Singh (8804485063) as Co-Owner on Ecstatic Infotel Pvt Ltd (torg 7815, owner Sanjay Nandy).
+  Co-Owner is role FUND_MANAGER. Run on prod, in order:
+  1. Check the phone is free. createUserForTorg refuses a phone that any user already holds ("Phone number already exists").
+     If it exists, stop: that user is in another torg or is already a user and needs a move, not a create.
+  2. Create the co-owner. Expect 201 with role FUND_MANAGER, torgId 7815, status CREATED. A wallet is created with it.
+  3. List torg 7815 users and confirm Akshay shows as FUND_MANAGER.
+  He logs in with the OTP on 8804485063 and finishes his own onboarding.
+}
