@@ -1,0 +1,34 @@
+meta {
+  name: PANs with an IOCL customer (own torg)
+  type: http
+  seq: 130
+}
+
+get {
+  url: {{baseUrl}}/api/fuel-cards/iocl/customer-pans
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  `GET /api/fuel-cards/iocl/customer-pans`: the caller's torg PAN cards that already have an IOCL
+  (XtraPower) customer account (`fuel_company_customers`, provider IOCL). An empty list means no IOCL
+  customer has been created yet, so the app should expect customer creation on the first IOCL card.
+
+  plutus-java: `FuelCardResource.getPansWithIoclCustomer` -> `IoclCustomerPanService` ->
+  `FuelCompanyCustomerDAO.findByTorgIdAndProviderWithPan`.
+
+  Roles: TORG_ADMIN, FUND_MANAGER (own torg only; a `torgId` for another torg is ignored, or 404 once
+  `tenancy.enforce` is on). VAHN_ADMIN uses the admin-static-token request with `torgId`.
+
+  Response: `[{ panCardId, panNumber, holderName, fuelCompanyCustomerId, customerStatus }]`.
+  Risk: read.
+}

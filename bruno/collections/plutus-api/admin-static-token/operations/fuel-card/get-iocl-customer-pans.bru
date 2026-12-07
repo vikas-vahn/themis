@@ -1,0 +1,31 @@
+meta {
+  name: GET /api/fuel-cards/iocl/customer-pans
+  type: http
+  seq: 45
+}
+
+get {
+  url: {{baseUrl}}/api/fuel-cards/iocl/customer-pans?torgId={{torgId}}
+  body: none
+  auth: bearer
+}
+
+params:query {
+  torgId: {{torgId}}
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  `FuelCardResource.getPansWithIoclCustomer` in plutus-java `src/main/java/com/vahn/plutus/operations/controller/FuelCardResource.java`.
+  Lists the torg's PAN cards that already have an IOCL customer; an empty list means none yet.
+  Roles: VAHN_ADMIN (torgId required, 400 without it), TORG_ADMIN, FUND_MANAGER (own torg).
+  Response: `[{ panCardId, panNumber, holderName, fuelCompanyCustomerId, customerStatus }]`.
+  Risk: read.
+}
