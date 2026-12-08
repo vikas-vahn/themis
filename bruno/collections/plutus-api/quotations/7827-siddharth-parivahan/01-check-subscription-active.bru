@@ -1,0 +1,48 @@
+meta {
+  name: 01 - GET subscription 7827 (must be ACTIVE from 2026-11-30)
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/subscriptions/details/torg/:torgId
+  body: none
+  auth: bearer
+}
+
+params:path {
+  torgId: 7827
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+script:post-response {
+  // ApiResponseFilter wraps every /api response as {success, data, statusCode}; dates are "yyyy-MM-dd".
+  const day = v => Array.isArray(v) ? v.map((n, i) => i === 0 ? String(n) : String(n).padStart(2, "0")).join("-") : v;
+  const sub = res.body && res.body.success === true ? res.body.data : null;
+  const planId = sub && sub.plan ? sub.plan.id : null;
+  const ok = !!sub && sub.status === "ACTIVE" && planId === 232
+    && day(sub.billingStartDate) === "2026-11-30" && day(sub.nextBillingDate) === "2027-11-30";
+  bru.setVar("quote7827SubscriptionReady", ok ? "true" : "false");
+}
+
+tests {
+  test("call succeeded (success: true)", function() {
+    expect(res.body.success, JSON.stringify(res.body).slice(0, 300)).to.equal(true);
+  });
+  test("subscription is ACTIVE on plan 232, 2026-11-30 to 2027-11-30", function() {
+    const s = res.body && res.body.data;
+    expect(bru.getVar("quote7827SubscriptionReady"),
+      s ? `status ${s.status}, plan ${s.plan && s.plan.id}, start ${s.billingStartDate}, next ${s.nextBillingDate}` : "no data")
+      .to.equal("true");
+  });
+}
+
+docs {
+  Read-only. Passes only when subscription 7752 is ACTIVE on plan 232 with billingStartDate 2026-11-30
+  and nextBillingDate 2027-11-30. If it is still TRIAL (billing 2026-12-11), run the SQL first:
+  a TRIAL or PENDING subscription restarts its trial and rewrites the dates on the next deposit.
+  Sets the runtime var `quote7827SubscriptionReady`, which request 03 checks.
+}

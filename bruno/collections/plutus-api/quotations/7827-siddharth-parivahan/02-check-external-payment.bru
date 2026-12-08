@@ -1,0 +1,36 @@
+meta {
+  name: 02 - GET external payments 7827 (payment 34 unallocated)
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/torgs/:torgId/external-payments?skip=0&take=20
+  body: none
+  auth: bearer
+}
+
+params:query {
+  skip: 0
+  take: 20
+}
+
+params:path {
+  torgId: 7827
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+tests {
+  test("call succeeded (success: true)", function() {
+    expect(res.body.success, JSON.stringify(res.body).slice(0, 300)).to.equal(true);
+  });
+}
+
+docs {
+  Read-only. Expect one ACTIVE payment, id 34: amount 119652.00, unallocatedAmount 119652.00, paymentDate 2026-11-30.
+  Recorded 2026-12-03 as BANK_TRANSFER.
+  Do not record another payment: the bill in 03 is paid from this advance in 05.
+}

@@ -1,0 +1,18 @@
+meta {
+  name: 7827-siddharth-parivahan
+}
+
+docs {
+  Torg 7827, Siddharth Parivahan (Sahil Roadways), Akshat Sabarwal. Quote VT00489, invoice VT00592.
+  Annual plan 232 "Annual Plan at 169": 50 trucks x ₹2,028 = ₹1,01,400 + 18% GST ₹18,252 = ₹1,19,652.
+  Paid 2026-11-30 by bank transfer; subscription starts 2026-11-30, bill 2026-11-30 to 2027-11-30.
+  Billed for 50 trucks although fewer are on the torg, so trucks up to 50 are not charged as add-ons.
+  Out of scope here: market vehicles at ₹15/trip + GST billed monthly; plans cannot express it.
+
+  State before these requests: plan 232 set, external payment 34 recorded (₹1,19,652, BANK_TRANSFER,
+  fully unallocated). Subscription 7752 must already be ACTIVE / COMPLETE with billing_start_date
+  2026-11-30 and next_billing_date 2027-11-30 (SQL). trial_start_date is NULL, so no trial fix is needed.
+  Request 01 checks the status and dates, and 03 refuses to send unless it passed.
+
+  Send in order, one at a time: 01, 02, 03 (create; expect the 400), 04 (finds the new bill id), 05, 06.
+}
