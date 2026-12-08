@@ -1,0 +1,16 @@
+meta {
+  name: 5720-sri-velmurugan-translines
+}
+
+docs {
+  Torg 5720, Sri Velmurugan Translines (owner Bhaskaran). Quote VT00492.
+  Annual plan 232 "Annual Plan at 169": 20 trucks x ₹2,028 = ₹40,560 + 18% GST ₹7,300.80 = ₹47,860.80.
+  Paid 2026-12-01; subscription starts 2026-12-02, bill 2026-12-02 to 2027-12-02.
+
+  State before these requests (2026-12-08): plan already set to 232, external payment 67 recorded
+  (₹47,860.80, fully unallocated). Subscription 5813 must already be ACTIVE / COMPLETE with
+  billing_start_date 2026-12-02 and next_billing_date 2027-12-02 (SQL). Request 01 checks that and
+  03 refuses to send unless it passed.
+
+  Send in order, one at a time: 01, 02, 03 (create; expect the 400), 04 (finds the new bill id), 05, 06.
+}

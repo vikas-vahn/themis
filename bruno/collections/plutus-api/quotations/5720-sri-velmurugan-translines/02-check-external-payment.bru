@@ -1,0 +1,36 @@
+meta {
+  name: 02 - GET external payments 5720 (payment 67 unallocated)
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/torgs/:torgId/external-payments?skip=0&take=20
+  body: none
+  auth: bearer
+}
+
+params:query {
+  skip: 0
+  take: 20
+}
+
+params:path {
+  torgId: 5720
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+tests {
+  test("HTTP 200", function() {
+    expect(res.status).to.equal(200);
+  });
+}
+
+docs {
+  Read-only. Expect one ACTIVE payment, id 67: amount 47860.80, unallocatedAmount 47860.80, paymentDate 2026-12-01.
+  It was recorded with mode CHEQUE; correct the mode by SQL if the customer paid by bank transfer.
+  Do not record another payment: the bill in 03 is paid from this advance in 05.
+}

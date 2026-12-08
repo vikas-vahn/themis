@@ -1,0 +1,57 @@
+meta {
+  name: 05 - POST partial-charge 5720 (apply payment 67, 20 trucks)
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/subscriptions/:torgId/billings/:billingId/partial-charge
+  body: json
+  auth: bearer
+}
+
+params:path {
+  torgId: 5720
+  billingId: {{quote5720BillingId}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  {
+    "mode": "TRUCKS",
+    "noOfTrucks": 20,
+    "createDue": false,
+    "expectedDueAmount": 47860.80,
+    "reason": "Annual plan 232 for 20 trucks (quote VT00492), paid ₹47,860.80 on 2026-12-01 outside the wallet, external payment 67"
+  }
+}
+
+script:pre-request {
+  if (!bru.getVar("quote5720BillingId")) {
+    throw new Error("Run 04 first: it finds the bill id.");
+  }
+}
+
+tests {
+  test("HTTP 200", function() {
+    expect(res.status).to.equal(200);
+  });
+  test("no wallet money used", function() {
+    expect(Number(res.body.fromWallet || 0)).to.equal(0);
+  });
+}
+
+docs {
+  Charges the whole bill (20 trucks) from the external-payment advance. `createDue=false`: nothing is left due.
+  `expectedDueAmount` guards against a stale bill: a 409 means the bill's due is not 47,860.80, so re-read it with 04.
+  Expect fromAdvance 47860.80, fromWallet 0, status PAID, line items BASE + ADVANCE_APPLIED, and no WAIVER
+  (it is paid in full). fromWallet above 0 means wallet money was used: stop and check.
+  If it fails, check the database before doing anything else.
+}

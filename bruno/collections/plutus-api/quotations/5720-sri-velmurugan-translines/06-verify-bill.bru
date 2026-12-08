@@ -1,0 +1,35 @@
+meta {
+  name: 06 - GET bill 5720 with line items (verify PAID)
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/subscriptions/:torgId/billings/:billingId
+  body: none
+  auth: bearer
+}
+
+params:path {
+  torgId: 5720
+  billingId: {{quote5720BillingId}}
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+tests {
+  test("bill is PAID with nothing due", function() {
+    const b = res.body;
+    expect(b.status).to.equal("PAID");
+    expect(Number(b.dueAmount)).to.equal(0);
+    expect(Number(b.paidAmount)).to.equal(47860.80);
+  });
+}
+
+docs {
+  Read-only. Expect status PAID, paidAmount 47860.80, dueAmount 0, noOfTrucks 20, line items BASE
+  (amount 47860.80, net 40560, tax 7300.80, quantity 20) and ADVANCE_APPLIED (47860.80, fundingSource EXTERNAL).
+  Then confirm in 02 that payment 67 shows unallocatedAmount 0.
+}

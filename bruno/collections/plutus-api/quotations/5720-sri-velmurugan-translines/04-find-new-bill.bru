@@ -1,0 +1,46 @@
+meta {
+  name: 04 - GET bills 5720 (find the 2026-12-02 bill id)
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/subscriptions/billings/torg/:torgId
+  body: none
+  auth: bearer
+}
+
+params:path {
+  torgId: 5720
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+script:post-response {
+  // The route returns a bare list of SubscriptionBillingDTO.
+  const list = res.status === 200 && Array.isArray(res.body) ? res.body : [];
+  const matches = list.filter(b => b.billingStartDate === "2026-12-02" && b.billingEndDate === "2027-12-02"
+    && b.status !== "CANCELLED");
+  bru.setVar("quote5720BillCount", String(matches.length));
+  if (matches.length === 1) {
+    bru.setVar("quote5720BillingId", String(matches[0].id));
+  } else {
+    bru.setVar("quote5720BillingId", "");
+  }
+}
+
+tests {
+  test("exactly one non-cancelled 2026-12-02 to 2027-12-02 bill", function() {
+    expect(bru.getVar("quote5720BillCount")).to.equal("1");
+  });
+}
+
+docs {
+  Read-only. Finds the bill 03 created and stores its id in the runtime var `quote5720BillingId` for 05 and 06.
+  Expect status PENDING, totalAmount = dueAmount = 47860.80, noOfTrucks 20.
+  If the test finds 0, 03 did not save: check before re-sending it. If it finds 2, a duplicate was made:
+  stop and soft-delete the extra one (`DELETE /api/subscriptions/billings/{id}`) before 05.
+  If this list does not show the new bill, look the id up in the database.
+}

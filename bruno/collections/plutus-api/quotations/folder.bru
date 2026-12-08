@@ -1,0 +1,14 @@
+meta {
+  name: quotations
+}
+
+docs {
+  One folder per annual subscription sold by quotation and paid outside the wallet, named `<torgId>-<company>`.
+  Each folder records that torg's paid annual bill, following the runbook "recording a part-paid
+  subscription paid outside the wallet" in the subscription-revamp knowledge note:
+  1. Set the subscription ACTIVE with the right dates, by SQL (no safe API: `PUT /details/{id}` blanks `billing_start_date`).
+  2. Record the external payment (`POST /api/torgs/{torgId}/external-payments`) before the bill exists.
+  3. Create the bill. It saves the row, then returns a 400 parsing `data.subscriptionPlan.totalPricePerTruck`; never retry it.
+  4. Apply the payment with partial-charge (`createDue=false`).
+  These run against production with `adminStaticToken`: send them one at a time, never as a folder run.
+}

@@ -1,0 +1,53 @@
+meta {
+  name: 03 - POST create annual bill 5720 (20 trucks, ₹47,860.80) - send ONCE
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/subscriptions/billings
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  {
+    "subscriptionPlan": { "id": 232 },
+    "torg": { "id": 5720 },
+    "billingStartDate": "2026-12-02",
+    "billingEndDate": "2027-12-02",
+    "totalAmount": 47860.80,
+    "paidAmount": 0,
+    "dueAmount": 47860.80,
+    "status": "PENDING",
+    "noOfTrucks": 20,
+    "paymentDueDate": "2026-12-02",
+    "notes": "Annual plan 232, 20 trucks, quote VT00492, paid 2026-12-01 outside the wallet (external payment 67)"
+  }
+}
+
+script:pre-request {
+  if (bru.getVar("quote5720SubscriptionReady") !== "true") {
+    throw new Error("Run 01 first: subscription 5813 must be ACTIVE on plan 232 from 2026-12-02 before the bill is created.");
+  }
+  if (bru.getVar("quote5720BillCreateSent") === "true") {
+    throw new Error("Already sent in this session. The route has no duplicate check: find the bill with 04 instead of re-sending.");
+  }
+  bru.setVar("quote5720BillCreateSent", "true");
+}
+
+docs {
+  Creates the 2026-12-02 to 2027-12-02 bill for 20 trucks at ₹2,393.04 each (₹2,028 + 18% GST) = ₹47,860.80.
+  Known bug: it saves the row, then returns HTTP 400 "Error parsing JSON at path
+  'data.subscriptionPlan.totalPricePerTruck'". That 400 is expected. NEVER retry: there is no duplicate
+  check, so a retry makes a second bill. Go to 04 to find the id.
+  The pre-request script refuses to send unless 01 passed in this session, and refuses a second send.
+}

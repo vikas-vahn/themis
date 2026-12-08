@@ -1,0 +1,45 @@
+meta {
+  name: 01 - GET subscription 5720 (must be ACTIVE from 2026-12-02)
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/subscriptions/details/torg/:torgId
+  body: none
+  auth: bearer
+}
+
+params:path {
+  torgId: 5720
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+script:post-response {
+  // The route returns SubscriptionDetailsDTO unwrapped; dates may come as "yyyy-MM-dd" or [y, m, d].
+  const day = v => Array.isArray(v) ? v.map((n, i) => i === 0 ? String(n) : String(n).padStart(2, "0")).join("-") : v;
+  const sub = res.status === 200 ? res.body : null;
+  const planId = sub && sub.plan ? sub.plan.id : null;
+  const ok = !!sub && sub.status === "ACTIVE" && planId === 232
+    && day(sub.billingStartDate) === "2026-12-02" && day(sub.nextBillingDate) === "2027-12-02";
+  bru.setVar("quote5720SubscriptionReady", ok ? "true" : "false");
+}
+
+tests {
+  test("HTTP 200", function() {
+    expect(res.status).to.equal(200);
+  });
+  test("subscription is ACTIVE on plan 232, 2026-12-02 to 2027-12-02", function() {
+    expect(bru.getVar("quote5720SubscriptionReady")).to.equal("true");
+  });
+}
+
+docs {
+  Read-only. Passes only when subscription 5813 is ACTIVE on plan 232 with billingStartDate 2026-12-02
+  and nextBillingDate 2027-12-02. If it is still TRIAL (billing 2026-12-11), run the SQL first:
+  a TRIAL or PENDING subscription restarts its trial and rewrites the dates on the next deposit.
+  Sets the runtime var `quote5720SubscriptionReady`, which request 03 checks.
+}
