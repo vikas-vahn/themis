@@ -5,9 +5,13 @@ meta {
 }
 
 post {
-  url: {{baseUrl}}/api/users/torg/7815
+  url: {{baseUrl}}/api/users/torg/:torgId
   body: json
   auth: bearer
+}
+
+params:path {
+  torgId: 7815
 }
 
 headers {
@@ -22,12 +26,14 @@ body:json {
   {
     "name": "Akshay Raj Singh",
     "phone": "8804485063",
-    "role": "FUND_MANAGER"
+    "role": "FUND_MANAGER",
+    "torgId": 7815
   }
 }
 
 docs {
   `UserResource.createUserForTorg` as VAHN_ADMIN. Risk: write, prod.
   Creates user (role FUND_MANAGER = Co-Owner, status CREATED) in torg 7815 plus their wallet.
+  The torg comes from the path param torgId (7815); the body torgId is informational, the server ignores it.
   Expect 201. 400 "Phone number already exists": go back to step 1.
 }
