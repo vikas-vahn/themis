@@ -19,9 +19,9 @@ auth:bearer {
 }
 
 script:post-response {
-  // The route returns SubscriptionDetailsDTO unwrapped; dates may come as "yyyy-MM-dd" or [y, m, d].
+  // ApiResponseFilter wraps every /api response as {success, data, statusCode}; dates are "yyyy-MM-dd".
   const day = v => Array.isArray(v) ? v.map((n, i) => i === 0 ? String(n) : String(n).padStart(2, "0")).join("-") : v;
-  const sub = res.status === 200 ? res.body : null;
+  const sub = res.body && res.body.success === true ? res.body.data : null;
   const planId = sub && sub.plan ? sub.plan.id : null;
   const ok = !!sub && sub.status === "ACTIVE" && planId === 232
     && day(sub.billingStartDate) === "2026-12-02" && day(sub.nextBillingDate) === "2027-12-02";
@@ -29,11 +29,14 @@ script:post-response {
 }
 
 tests {
-  test("HTTP 200", function() {
-    expect(res.status).to.equal(200);
+  test("call succeeded (success: true)", function() {
+    expect(res.body.success, JSON.stringify(res.body).slice(0, 300)).to.equal(true);
   });
   test("subscription is ACTIVE on plan 232, 2026-12-02 to 2027-12-02", function() {
-    expect(bru.getVar("quote5720SubscriptionReady")).to.equal("true");
+    const s = res.body && res.body.data;
+    expect(bru.getVar("quote5720SubscriptionReady"),
+      s ? `status ${s.status}, plan ${s.plan && s.plan.id}, start ${s.billingStartDate}, next ${s.nextBillingDate}` : "no data")
+      .to.equal("true");
   });
 }
 

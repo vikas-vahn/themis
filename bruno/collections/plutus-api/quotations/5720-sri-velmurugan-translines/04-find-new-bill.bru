@@ -19,8 +19,9 @@ auth:bearer {
 }
 
 script:post-response {
-  // The route returns a bare list of SubscriptionBillingDTO.
-  const list = res.status === 200 && Array.isArray(res.body) ? res.body : [];
+  // ApiResponseFilter wraps the list: {success, data: [SubscriptionBillingDTO]}.
+  const d = res.body && res.body.success === true ? res.body.data : null;
+  const list = Array.isArray(d) ? d : [];
   const matches = list.filter(b => b.billingStartDate === "2026-12-02" && b.billingEndDate === "2027-12-02"
     && b.status !== "CANCELLED");
   bru.setVar("quote5720BillCount", String(matches.length));

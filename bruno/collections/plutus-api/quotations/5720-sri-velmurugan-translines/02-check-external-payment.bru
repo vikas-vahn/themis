@@ -24,8 +24,8 @@ auth:bearer {
 }
 
 tests {
-  test("HTTP 200", function() {
-    expect(res.status).to.equal(200);
+  test("call succeeded (success: true)", function() {
+    expect(res.body.success, JSON.stringify(res.body).slice(0, 300)).to.equal(true);
   });
 }
 

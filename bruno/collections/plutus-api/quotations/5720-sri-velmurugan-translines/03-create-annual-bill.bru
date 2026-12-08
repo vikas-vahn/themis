@@ -46,8 +46,8 @@ script:pre-request {
 
 docs {
   Creates the 2026-12-02 to 2027-12-02 bill for 20 trucks at ₹2,393.04 each (₹2,028 + 18% GST) = ₹47,860.80.
-  Known bug: it saves the row, then returns HTTP 400 "Error parsing JSON at path
-  'data.subscriptionPlan.totalPricePerTruck'". That 400 is expected. NEVER retry: there is no duplicate
+  Known bug: it saves the row, then fails with "Error parsing JSON at path
+  'data.subscriptionPlan.totalPricePerTruck'" (HTTP 200, success false, statusCode 400, like every plutus error). That is expected. NEVER retry: there is no duplicate
   check, so a retry makes a second bill. Go to 04 to find the id.
   The pre-request script refuses to send unless 01 passed in this session, and refuses a second send.
 }

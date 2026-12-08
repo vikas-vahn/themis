@@ -21,7 +21,8 @@ auth:bearer {
 
 tests {
   test("bill is PAID with nothing due", function() {
-    const b = res.body;
+    expect(res.body.success).to.equal(true);
+    const b = res.body.data;
     expect(b.status).to.equal("PAID");
     expect(Number(b.dueAmount)).to.equal(0);
     expect(Number(b.paidAmount)).to.equal(47860.80);
