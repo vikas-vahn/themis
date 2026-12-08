@@ -6,7 +6,7 @@ meta {
 
 put {
   url: {{baseUrl}}/api/pan/:id/retry-verification
-  body: none
+  body: json
   auth: bearer
 }
 
@@ -14,8 +14,16 @@ params:path {
   id: 8681
 }
 
+headers {
+  Content-Type: application/json
+}
+
 auth:bearer {
   token: {{adminStaticToken}}
+}
+
+body:json {
+  {}
 }
 
 docs {
