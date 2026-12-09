@@ -1,0 +1,50 @@
+meta {
+  name: Torg web access (owner's Aadhaar rule)
+  type: http
+  seq: 103
+}
+
+get {
+  url: {{baseUrl}}/api/torgs/{{torgId}}/web-access
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{homeRevampToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+}
+
+tests {
+  test("agreed shape: webAccess, reason, graceEndsAt, business, pan, aadhaar", function () {
+    const d = res.body.data;
+    expect(Object.keys(d).sort()).to.eql(["aadhaar", "business", "graceEndsAt", "pan", "reason", "webAccess"]);
+    expect(["ALLOWED", "GRACE", "BLOCKED"]).to.include(d.webAccess);
+    expect(["DONE", "MISSING"]).to.include(d.business);
+    expect(["NOT_STARTED", "PENDING", "VERIFIED", "FAILED"]).to.include(d.pan);
+    expect(["NOT_STARTED", "PENDING", "VERIFIED", "REJECTED"]).to.include(d.aadhaar);
+    if (d.graceEndsAt !== null) {
+      expect(d.graceEndsAt).to.match(/^\d{4}-\d{2}-\d{2}$/);
+    }
+    if (d.webAccess === "BLOCKED") {
+      expect(d.reason).to.equal("AADHAAR_NOT_VERIFIED");
+      expect(d.aadhaar).to.not.equal("VERIFIED");
+    } else {
+      expect(d.reason).to.equal(null);
+    }
+    if (d.webAccess === "ALLOWED") {
+      expect(d.aadhaar).to.equal("VERIFIED");
+    }
+  });
+}
+
+docs {
+  GET /api/torgs/{id}/web-access (WebAccessDTO), the shape agreed with the web. Roles VAHN_ADMIN, TORG_ADMIN,
+  TRUCK_MANAGER, FUND_MANAGER, OPERATOR, ACCOUNTANT, NEW_USER; a user can read only their own torg
+  ({{torgId}}, the QA torg of "Home revamp login"). 30 days after the torg was created, every role is BLOCKED
+  until the owner's Aadhaar is VERIFIED; GRACE before that. Statuses only. Read only.
+}
