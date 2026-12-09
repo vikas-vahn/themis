@@ -1,0 +1,51 @@
+meta {
+  name: Web access for the signed-in user
+  type: http
+  seq: 14
+}
+
+get {
+  url: {{baseUrl}}/api/web-access
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{homeRevampToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.statusCode: eq 200
+}
+
+tests {
+  test("canUseWeb with its reason, the grace and the company's KYC states", function () {
+    const d = res.body.data;
+    expect(d.canUseWeb).to.be.a("boolean");
+    if (d.canUseWeb) {
+      expect(d.blockReason).to.equal(null);
+    } else {
+      expect(["ROLE_NOT_ALLOWED", "ONBOARDING_INCOMPLETE", "AADHAAR_NOT_VERIFIED"]).to.include(d.blockReason);
+    }
+    expect(d.owner).to.equal(d.role === "TORG_ADMIN");
+    if (d.kyc) {
+      const states = ["NOT_STARTED", "IN_REVIEW", "VERIFIED", "FAILED"];
+      expect(states).to.include(d.kyc.pan);
+      expect(states).to.include(d.kyc.aadhaar);
+      expect(d.kyc.businessDetailsAdded).to.be.a("boolean");
+      expect(d.aadhaarGrace.graceDays).to.equal(30);
+      expect(d.aadhaarGrace.graceOver).to.be.a("boolean");
+      if (d.blockReason === "AADHAAR_NOT_VERIFIED") {
+        expect(d.aadhaarGrace.graceOver).to.equal(true);
+        expect(d.kyc.aadhaar).to.not.equal("VERIFIED");
+      }
+    }
+  });
+}
+
+docs {
+  GET /api/web-access (WebAccessDTO). Any signed-in user, about themselves and their own company; no ids.
+  Rules: web roles only; owner / new-user PAN onboarding; 30 days after the company was created every role
+  is blocked until the owner's Aadhaar is VERIFIED. Statuses only, no documents. Read only.
+}
