@@ -1,0 +1,92 @@
+meta {
+  name: 2 - POST /api/trucks/bulk (55 trucks, torg 8746)
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/trucks/bulk?torgId=8746
+  body: json
+  auth: bearer
+}
+
+params:query {
+  torgId: 8746
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  [
+    { "registrationNumber": "TG07Y1532" },
+    { "registrationNumber": "TG07Y1533" },
+    { "registrationNumber": "TG07Y1534" },
+    { "registrationNumber": "TG07Y1535" },
+    { "registrationNumber": "TG07Y1536" },
+    { "registrationNumber": "TS07UF5517" },
+    { "registrationNumber": "TS07UP1819" },
+    { "registrationNumber": "TS07UP1820" },
+    { "registrationNumber": "TS07UP1821" },
+    { "registrationNumber": "TS07UP1822" },
+    { "registrationNumber": "TS07UP1823" },
+    { "registrationNumber": "TS07UP2029" },
+    { "registrationNumber": "TS07UP2030" },
+    { "registrationNumber": "TS07UP2031" },
+    { "registrationNumber": "TS07UP2275" },
+    { "registrationNumber": "TG07T0148" },
+    { "registrationNumber": "TG07V8778" },
+    { "registrationNumber": "TG07V8779" },
+    { "registrationNumber": "TG07V8780" },
+    { "registrationNumber": "TG07V8781" },
+    { "registrationNumber": "TG07V8782" },
+    { "registrationNumber": "TG07V8783" },
+    { "registrationNumber": "TG07V8784" },
+    { "registrationNumber": "TG07V9402" },
+    { "registrationNumber": "TG07V9403" },
+    { "registrationNumber": "TG07V9404" },
+    { "registrationNumber": "TG07V9405" },
+    { "registrationNumber": "TG07V9406" },
+    { "registrationNumber": "TG07X6452" },
+    { "registrationNumber": "TG07X6453" },
+    { "registrationNumber": "TG07X6454" },
+    { "registrationNumber": "TG07X6455" },
+    { "registrationNumber": "TG07X6456" },
+    { "registrationNumber": "TG07X6457" },
+    { "registrationNumber": "TG07X6458" },
+    { "registrationNumber": "TG07X6459" },
+    { "registrationNumber": "TG07X6460" },
+    { "registrationNumber": "TG07X6461" },
+    { "registrationNumber": "TS07UM1654" },
+    { "registrationNumber": "TS09UC3726" },
+    { "registrationNumber": "TS07UB3370" },
+    { "registrationNumber": "TG07V7568" },
+    { "registrationNumber": "TG07V7565" },
+    { "registrationNumber": "TG07X7036" },
+    { "registrationNumber": "TG07X7037" },
+    { "registrationNumber": "TS07UM8360" },
+    { "registrationNumber": "TS07UM8361" },
+    { "registrationNumber": "TS07UM8362" },
+    { "registrationNumber": "TS07UM8363" },
+    { "registrationNumber": "TS07UM8364" },
+    { "registrationNumber": "TS07UM8476" },
+    { "registrationNumber": "TG07V7973" },
+    { "registrationNumber": "TG07V7972" },
+    { "registrationNumber": "TG07V9400" },
+    { "registrationNumber": "TG07V9401" }
+  ]
+}
+
+docs {
+  `TruckResource.bulkCreateTrucks` -> `TruckService.bulkCreateTrucks` (origin/main), called as VAHN_ADMIN, so torgId
+  from the query is used. Torg 8746 (phone 9390144441). Rows in sheet order (S.no 1-55); no drivers in the sheet.
+  The endpoint takes up to 200 rows. Each row is its own transaction; the response lists SUCCESS (with truckId) or
+  FAILED (with the error) per registration.
+  Side effects: the post-create operations run RC verification for every truck (55 paid RC provider calls) and the
+  card-state refresh. Safe to re-run only for rows that FAILED; re-sending a SUCCESS row fails it as a duplicate.
+}

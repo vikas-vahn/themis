@@ -1,0 +1,26 @@
+meta {
+  name: 1 - GET /api/trucks/v2/admin (torg 8746 trucks, before)
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/trucks/v2/admin?ownerId=8746&take=100
+  body: none
+  auth: bearer
+}
+
+params:query {
+  ownerId: 8746
+  take: 100
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+docs {
+  `TruckResource.getAllTrucksForAdminV2`, read only. Torg 8746.
+  Expect: no trucks. If any of the 55 registrations are already listed, drop those rows from step 2,
+  because a registration that already exists fails its row.
+}

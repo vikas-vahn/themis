@@ -1,0 +1,17 @@
+meta {
+  name: trucks-torg-8746 (Tirumala Aerated Blocks)
+  seq: 26
+}
+
+docs {
+  One-off: add 55 trucks to torg 8746 from "TRANSPORT VEHICLE SHEET.xlsx" (Tirumala Areated Blocks Pvt. Ltd motor
+  vehicle sheet). The sheet has only the registration number and manufacturer, so every row is a truck without a driver.
+
+  Production state checked 2026-12-09: phone 9390144441 is user 27646, the only user and TORG_ADMIN of torg 8746
+  "Roshan" (ACTIVE, signed up today; onboarding at BUSINESS_DETAILS_ADDED, PAN 9164 PENDING). The torg name does not
+  match the sheet's company name. The torg has 0 trucks and 0 drivers. None of the 55 registrations exist on prod
+  (any torg, deleted or not). Subscription 8679 (Monthly Plan, 299/truck) is PENDING with a 7-day trial.
+
+  Order: 1 (expect no trucks), 2, wait about a minute, 3.
+  Use the prod environment with your own adminStaticToken; never commit the token.
+}
