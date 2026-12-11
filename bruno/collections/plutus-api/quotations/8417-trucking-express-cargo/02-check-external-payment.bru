@@ -1,0 +1,47 @@
+meta {
+  name: 02 - GET external payments 8417 (one unallocated ₹35,966.40)
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/torgs/:torgId/external-payments?skip=0&take=20
+  body: none
+  auth: bearer
+}
+
+params:query {
+  skip: 0
+  take: 20
+}
+
+params:path {
+  torgId: 8417
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+script:post-response {
+  // ApiResponseFilter wraps every /api response as {success, data, statusCode}; data may be a list or a page.
+  const d = res.body && res.body.success === true ? res.body.data : null;
+  const list = Array.isArray(d) ? d : (d && Array.isArray(d.items) ? d.items : (d && Array.isArray(d.content) ? d.content : []));
+  const ready = list.filter(p => p.status === "ACTIVE" && Number(p.unallocatedAmount) === 35966.40);
+  bru.setVar("quote8417PaymentReady", ready.length === 1 ? "true" : "false");
+}
+
+tests {
+  test("call succeeded (success: true)", function() {
+    expect(res.body.success, JSON.stringify(res.body).slice(0, 300)).to.equal(true);
+  });
+  test("exactly one ACTIVE payment with ₹35,966.40 unallocated", function() {
+    expect(bru.getVar("quote8417PaymentReady"), JSON.stringify(res.body.data).slice(0, 300)).to.equal("true");
+  });
+}
+
+docs {
+  Read-only. Expect one ACTIVE payment: amount 35966.40, unallocatedAmount 35966.40, paymentDate 2026-12-01,
+  mode BANK_TRANSFER, reference VT00493. Sets the runtime var `quote8417PaymentReady`, which 05 checks.
+  If there is none, record it in zeus first. Do not record a second one: the bill is paid from this advance in 05.
+}

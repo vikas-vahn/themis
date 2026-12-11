@@ -1,0 +1,21 @@
+meta {
+  name: 8417-trucking-express-cargo
+}
+
+docs {
+  Torg 8417, Trucking Express Cargo, Jatin Khurana. Quote VT00493. The quote said torg 8416, but 8416 has no
+  trucks; the user confirmed 8417 on 2026-12-09.
+  Annual plan 265 "Annual @ ₹127/truck/month + GST": 20 trucks x ₹1,524 = ₹30,480 + 18% GST ₹5,486.40 = ₹35,966.40.
+  Paid 2026-12-01 by bank transfer; subscription starts 2026-11-30, bill 2026-11-30 to 2027-11-30.
+  Billed for 20 trucks although 14 are on the torg, so the 6 trucks still to come are not charged as add-ons.
+
+  State before these requests:
+  - SQL `~/.claude/knowledge/manual-db/2026-12-11-torg8417-reverse-monthly-set-annual.sql` has run: monthly bill
+    441013 (₹4,939.48) reversed and refunded to wallet 8648; subscription 8351 on plan 265, ACTIVE / COMPLETE,
+    billing_start_date 2026-11-30, next_billing_date 2027-11-30, trial ends 2026-11-30.
+  - The payment is recorded in zeus as an external payment: BANK_TRANSFER, ₹35,966.40, payment date 2026-12-01,
+    reference VT00493. Record the exact bill total, not ₹35,966, or 05 has a 40-paise gap to fill.
+  Request 01 checks the subscription, 02 checks the payment, and 03 and 05 refuse to send unless they passed.
+
+  Send in order, one at a time: 01, 02, 03 (create; expect the 400), 04 (finds the new bill id), 05, 06.
+}
