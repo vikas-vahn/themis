@@ -1,0 +1,18 @@
+meta {
+  name: road-tax-refresh-torg-5414 (Phoenix)
+  seq: 27
+}
+
+docs {
+  One-off: refresh road tax for every truck of torg 5414 (PHOENIX INDIA VALUE CHAIN), support ticket TKT-225.
+
+  Production state checked 2026-12-12: 154 trucks; 109 have no road-tax document, 2 have tax expired on 2026-10-31,
+  none has a national permit document. A refresh fetches the tax date (ULIP VAHAN first, paid Surepass as fallback)
+  and creates the TAX document when it is missing. It does not touch the national permit.
+
+  Run the whole folder with the Runner (a single send of step 2 refreshes only one truck), prod environment,
+  adminStaticToken as VAHN_ADMIN, so there is no once-a-day limit.
+  1 lists the torg's trucks and stores their ids. 2 refreshes them one by one, about 1 second apart (it loops on
+  itself). 3 lists them again and prints the before/after counts to the console.
+  Each truck can bill one Surepass call; do not run the folder twice without a reason.
+}

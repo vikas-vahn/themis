@@ -1,0 +1,70 @@
+meta {
+  name: 2 - POST /api/trucks/{id}/road-tax/refresh (loops over torg 5414)
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/trucks/{{rt5414TruckId}}/road-tax/refresh
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  {}
+}
+
+script:pre-request {
+  const ids = JSON.parse(bru.getVar("rt5414Ids") || "[]");
+  const i = Number(bru.getVar("rt5414Index") || 0);
+  if (ids.length === 0 || i >= ids.length) {
+    throw new Error("No truck id to refresh: run the folder from step 1");
+  }
+  bru.setVar("rt5414TruckId", ids[i]);
+  await new Promise(resolve => setTimeout(resolve, 1000));
+}
+
+script:post-response {
+  const ids = JSON.parse(bru.getVar("rt5414Ids") || "[]");
+  const i = Number(bru.getVar("rt5414Index") || 0);
+  const truckId = ids[i];
+  const body = res.body || {};
+  const data = body.data || {};
+  const ok = res.status === 200 && body.success === true;
+  const result = ok ? (data.lastFetchResult || "NO_RESULT") : `ERROR_${body.statusCode || res.status}`;
+
+  const results = JSON.parse(bru.getVar("rt5414Results") || "{}");
+  results[result] = (results[result] || 0) + 1;
+  bru.setVar("rt5414Results", JSON.stringify(results));
+  if (!ok) {
+    const failed = JSON.parse(bru.getVar("rt5414Failed") || "[]");
+    failed.push({ truckId, status: body.statusCode || res.status, message: body.message || body.error || null });
+    bru.setVar("rt5414Failed", JSON.stringify(failed));
+  }
+  console.log(`${i + 1}/${ids.length} truck ${truckId}: ${result}` + (ok ? ` validUpto=${data.validUpto} source=${data.source}` : ""));
+
+  bru.setVar("rt5414Index", i + 1);
+  if (i + 1 < ids.length) {
+    const self = "2 - POST /api/trucks/{id}/road-tax/refresh (loops over torg 5414)";
+    if (bru.runner && bru.runner.setNextRequest) {
+      bru.runner.setNextRequest(self);
+    } else {
+      bru.setNextRequest(self);
+    }
+  }
+}
+
+docs {
+  `TruckResource.refreshRoadTax` (`RoadTaxService.refresh`). VAHN_ADMIN: no daily limit.
+  Loops on itself over the ids step 1 stored, one call per truck, 1 second apart; a failed truck is recorded and the
+  loop goes on. The console shows one line per truck; step 3 prints the totals and the failed ids.
+  lastFetchResult: DATE_FOUND / LIFETIME = tax found; anything else = VAHAN and Surepass had no date.
+}

@@ -1,0 +1,42 @@
+meta {
+  name: 3 - GET /api/trucks/compliance (torg 5414, after)
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/trucks/compliance?torgId=5414
+  body: none
+  auth: bearer
+}
+
+params:query {
+  torgId: 5414
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+script:post-response {
+  const rows = (res.body && res.body.data) || [];
+  const after = rows.reduce((acc, r) => {
+    const k = (r.roadTax && r.roadTax.status) || "NONE";
+    acc[k] = (acc[k] || 0) + 1;
+    return acc;
+  }, {});
+  console.log("refresh results:", bru.getVar("rt5414Results"));
+  console.log("failed trucks:", bru.getVar("rt5414Failed"));
+  console.log("road tax status before:", bru.getVar("rt5414Before"));
+  console.log("road tax status after: ", JSON.stringify(after));
+}
+
+assert {
+  res.status: eq 200
+  res.body.success: eq true
+}
+
+docs {
+  `TruckResource.getFleetCompliance`, read only. Prints the per-result totals, failed truck ids and the road-tax
+  status counts before and after. "NONE" means the truck still has no road-tax document.
+}

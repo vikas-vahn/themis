@@ -1,0 +1,46 @@
+meta {
+  name: 1 - GET /api/trucks/compliance (torg 5414, before)
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/trucks/compliance?torgId=5414
+  body: none
+  auth: bearer
+}
+
+params:query {
+  torgId: 5414
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+script:post-response {
+  const rows = (res.body && res.body.data) || [];
+  const ids = rows.map(r => r.truckId).filter(id => id != null);
+  const count = (list, pick) => list.reduce((acc, r) => {
+    const k = pick(r) || "NONE";
+    acc[k] = (acc[k] || 0) + 1;
+    return acc;
+  }, {});
+  bru.setVar("rt5414Ids", JSON.stringify(ids));
+  bru.setVar("rt5414Index", 0);
+  bru.setVar("rt5414Results", JSON.stringify({}));
+  bru.setVar("rt5414Failed", JSON.stringify([]));
+  bru.setVar("rt5414Before", JSON.stringify(count(rows, r => r.roadTax && r.roadTax.status)));
+  console.log(`torg 5414: ${ids.length} trucks; road tax status before:`, bru.getVar("rt5414Before"));
+}
+
+assert {
+  res.status: eq 200
+  res.body.success: eq true
+  res.body.data.length: gt 0
+}
+
+docs {
+  `TruckResource.getFleetCompliance`, read only. Expect 154 trucks (2026-12-12).
+  Stores the truck ids for step 2 and the road-tax status counts for step 3.
+}
