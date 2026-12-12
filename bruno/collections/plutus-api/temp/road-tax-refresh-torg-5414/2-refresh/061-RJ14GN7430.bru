@@ -1,0 +1,43 @@
+meta {
+  name: 061 refresh RJ14GN7430 (6824)
+  type: http
+  seq: 61
+}
+
+post {
+  url: {{baseUrl}}/api/trucks/6824/road-tax/refresh
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminStaticToken}}
+}
+
+body:json {
+  {}
+}
+
+script:pre-request {
+  await new Promise(resolve => setTimeout(resolve, 1000));
+}
+
+script:post-response {
+  const body = res.body || {};
+  const data = body.data || {};
+  const ok = res.status === 200 && body.success === true;
+  const result = ok ? (data.lastFetchResult || "NO_RESULT") : `ERROR_${body.statusCode || res.status}`;
+  const results = JSON.parse(bru.getVar("rt5414Results") || "{}");
+  results[result] = (results[result] || 0) + 1;
+  bru.setVar("rt5414Results", JSON.stringify(results));
+  if (!ok) {
+    const failed = JSON.parse(bru.getVar("rt5414Failed") || "[]");
+    failed.push({ truckId: 6824, reg: "RJ14GN7430", status: body.statusCode || res.status, message: body.message || null });
+    bru.setVar("rt5414Failed", JSON.stringify(failed));
+  }
+  console.log("RJ14GN7430 (6824): " + result + (ok ? " validUpto=" + data.validUpto + " source=" + data.source : ""));
+}

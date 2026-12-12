@@ -1,0 +1,10 @@
+meta {
+  name: 2 - refresh road tax, one request per truck
+  seq: 2
+}
+
+docs {
+  153 trucks of torg 5414 (all but 10167 DL1LAT8636, already refreshed on 2026-12-12: VAHAN says 2026-10-31).
+  One POST /api/trucks/{id}/road-tax/refresh per truck, 1 second apart. Run with the Runner (right-click the
+  parent folder, Run, prod); each result is added to the totals step 3 prints.
+}

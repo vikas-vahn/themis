@@ -10,9 +10,8 @@ docs {
   none has a national permit document. A refresh fetches the tax date (ULIP VAHAN first, paid Surepass as fallback)
   and creates the TAX document when it is missing. It does not touch the national permit.
 
-  Run the whole folder with the Runner (a single send of step 2 refreshes only one truck), prod environment,
-  adminStaticToken as VAHN_ADMIN, so there is no once-a-day limit.
-  1 lists the torg's trucks and stores their ids. 2 refreshes them one by one, about 1 second apart (it loops on
-  itself). 3 lists them again and prints the before/after counts to the console.
+  Run the whole folder with the Runner (right-click, Run, prod environment); adminStaticToken is VAHN_ADMIN, so
+  there is no once-a-day limit. 1 lists the torg's trucks. 2 is a folder with one refresh per truck (153, 1 second
+  apart, about 3 minutes). 3 lists them again and prints the totals, failed trucks and before/after counts.
   Each truck can bill one Surepass call; do not run the folder twice without a reason.
 }

@@ -26,8 +26,6 @@ script:post-response {
     acc[k] = (acc[k] || 0) + 1;
     return acc;
   }, {});
-  bru.setVar("rt5414Ids", JSON.stringify(ids));
-  bru.setVar("rt5414Index", 0);
   bru.setVar("rt5414Results", JSON.stringify({}));
   bru.setVar("rt5414Failed", JSON.stringify([]));
   bru.setVar("rt5414Before", JSON.stringify(count(rows, r => r.roadTax && r.roadTax.status)));
@@ -42,5 +40,5 @@ assert {
 
 docs {
   `TruckResource.getFleetCompliance`, read only. Expect 154 trucks (2026-12-12).
-  Stores the truck ids for step 2 and the road-tax status counts for step 3.
+  Resets the step 2 totals and stores the road-tax status counts for step 3.
 }
