@@ -6,7 +6,7 @@ meta {
 
 post {
   url: {{baseUrl}}/api/trucks/:truckId/road-tax/refresh
-  body: none
+  body: json
   auth: bearer
 }
 
@@ -14,8 +14,16 @@ params:path {
   truckId: 
 }
 
+headers {
+  Content-Type: application/json
+}
+
 auth:bearer {
   token: {{adminStaticToken}}
+}
+
+body:json {
+  {}
 }
 
 script:pre-request {
@@ -26,7 +34,9 @@ script:pre-request {
 }
 
 docs {
-  `TruckResource.refreshRoadTax` in plutus-java `src/main/java/com/vahn/plutus/common/controller/TruckResource.java:1079`.
+  `TruckResource.refreshRoadTax` in plutus-java `src/main/java/com/vahn/plutus/common/controller/TruckResource.java:1165`.
+  Set `truckId` and send it on its own. In a folder run the pre-request script skips it unless both write flags are set.
+  VAHN_ADMIN has no daily limit. ULIP VAHAN first, then paid Surepass as fallback, so don't loop it.
   Roles: VAHN_ADMIN, TORG_ADMIN, TRUCK_MANAGER, FUND_MANAGER.
   Risk: external-write.
 }

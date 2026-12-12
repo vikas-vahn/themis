@@ -6,12 +6,16 @@ meta {
 
 post {
   url: {{baseUrl}}/api/trucks/{{plutusApiRoadTaxTruckId}}/road-tax/refresh
-  body: none
+  body: json
   auth: bearer
 }
 
 headers {
   Content-Type: application/json
+}
+
+body:json {
+  {}
 }
 
 auth:bearer {
